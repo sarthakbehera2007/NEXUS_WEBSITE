@@ -222,12 +222,18 @@ export function initScenes1to4(stage) {
   const splitWordmark = new SplitText(wordmarkEl, { type: 'chars' });
 
   if (prefersReduced) {
+    gsap.set(logoPaths, { fillOpacity: 1, strokeOpacity: 0.3 });
     gsap.set(splitWordmark.chars, { opacity: 1, y: 0 });
     gsap.set(taglineEl, { opacity: 1, y: 0 });
   } else {
     logoPaths.forEach((pathEl) => {
       const len = pathEl.getTotalLength();
-      gsap.set(pathEl, { strokeDasharray: len, strokeDashoffset: len });
+      gsap.set(pathEl, {
+        strokeDasharray: len,
+        strokeDashoffset: len,
+        fillOpacity: 0,
+        strokeOpacity: 1
+      });
     });
     gsap.set(splitWordmark.chars, { opacity: 0, y: 24 });
     gsap.set(taglineEl, { opacity: 0, y: 14 });
@@ -244,10 +250,20 @@ export function initScenes1to4(stage) {
     revealTl
       .to(logoPaths, {
         strokeDashoffset: 0,
-        duration: 1.2,
-        stagger: 0.15,
+        duration: 1.1,
+        stagger: 0.1,
         ease: 'power2.inOut'
       })
+      .to(
+        logoPaths,
+        {
+          fillOpacity: 1,
+          strokeOpacity: 0.25,
+          duration: 0.55,
+          ease: 'power2.out'
+        },
+        '-=0.2'
+      )
       .to(
         splitWordmark.chars,
         {

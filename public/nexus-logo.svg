@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200" fill="none">
+  <defs>
+    <linearGradient id="nexusSilver" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#f2f5f9" />
+      <stop offset="40%" stop-color="#c2cbd6" />
+      <stop offset="75%" stop-color="#6e7987" />
+      <stop offset="100%" stop-color="#d8e0ea" />
+    </linearGradient>
+  </defs>
+  <!-- Left Outer Chevron -->
+  <path
+    fill="url(#nexusSilver)"
+    d="M30 30 H64 L104 86 Q112 100 104 114 L64 170 H30 L70 112 Q78 100 70 88 Z"
+  />
+  <!-- Upper-Left Broken Diagonal -->
+  <path
+    fill="url(#nexusSilver)"
+    d="M74 30 H108 L136 70 L119 94 Z"
+  />
+  <!-- Center Continuous Slash -->
+  <path
+    fill="url(#nexusSilver)"
+    d="M170 30 H204 L104 170 H70 Z"
+  />
+  <!-- Lower-Right Broken Diagonal -->
+  <path
+    fill="url(#nexusSilver)"
+    d="M161 106 L206 170 H172 L144 130 Z"
+  />
+  <!-- Right Outer Chevron -->
+  <path
+    fill="url(#nexusSilver)"
+    d="M250 30 H216 L176 86 Q168 100 176 114 L216 170 H250 L210 112 Q202 100 210 88 Z"
+  />
+</svg>

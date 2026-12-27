@@ -4,236 +4,149 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>NEXUS — Robotics &amp; Automation Club</title>
-    <meta
-      name="description"
-      content="NEXUS Robotics & Automation Club. Assemble. Activate. Launch."
-    />
+    <link rel="icon" type="image/svg+xml" href="./nexus-logo.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;600&display=swap"
       rel="stylesheet"
     />
   </head>
   <body>
-    <!-- Loading Screen with Real Progress -->
-    <div id="loader" role="status" aria-live="polite" aria-label="Loading 3D studio">
+    <div class="film-grain" aria-hidden="true"></div>
+
+    <!-- Loader -->
+    <div id="loader" class="loader" role="status" aria-live="polite" aria-label="Loading NEXUS">
       <div class="loader-inner">
-        <div class="loader-badge">NEXUS // STUDIO INIT</div>
-        <div class="loader-percent" id="loader-percent">0%</div>
+        <img src="./nexus-logo.svg" alt="NEXUS Logo" class="loader-logo" />
         <div class="loader-bar-track">
-          <div class="loader-bar-fill" id="loader-bar-fill"></div>
+          <div id="loader-bar-fill" class="loader-bar-fill"></div>
         </div>
-        <div class="loader-status" id="loader-status">Initializing WebGL Studio...</div>
+        <div class="loader-meta">
+          <span id="loader-status">LOADING ASSETS</span>
+          <span id="loader-percent">0%</span>
+        </div>
       </div>
     </div>
 
-    <!-- Custom Metal Gear Cursor (Desktop Fine Pointer Only) -->
+    <!-- Desktop Metal Gear Cursor -->
     <div id="gear-cursor" aria-hidden="true">
-      <svg viewBox="0 0 64 64" width="34" height="34" class="gear-svg">
+      <svg viewBox="0 0 64 64" width="30" height="30" class="gear-svg">
         <defs>
-          <linearGradient id="gearMetal" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#f0f4f8" />
-            <stop offset="50%" stop-color="#9aa5b4" />
-            <stop offset="100%" stop-color="#4e5866" />
+          <linearGradient id="gearGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f4f2ee" />
+            <stop offset="55%" stop-color="#8b949e" />
+            <stop offset="100%" stop-color="#2c333d" />
           </linearGradient>
         </defs>
         <path
-          fill="url(#gearMetal)"
-          stroke="#00e5ff"
-          stroke-width="1.2"
+          fill="url(#gearGrad)"
+          stroke="#000000"
+          stroke-width="1.4"
           d="M28.5 4h7l1.8 6.4a21.5 21.5 0 0 1 5.1 2.1l5.7-3.4 4.9 4.9-3.4 5.7a21.5 21.5 0 0 1 2.1 5.1L58 26.6v7l-6.4 1.8a21.5 21.5 0 0 1-2.1 5.1l3.4 5.7-4.9 4.9-5.7-3.4a21.5 21.5 0 0 1-5.1 2.1L35.5 58h-7l-1.8-6.4a21.5 21.5 0 0 1-5.1-2.1l-5.7 3.4-4.9-4.9 3.4-5.7a21.5 21.5 0 0 1-2.1-5.1L6 33.6v-7l6.4-1.8a21.5 21.5 0 0 1 2.1-5.1l-3.4-5.7 4.9-4.9 5.7 3.4a21.5 21.5 0 0 1 5.1-2.1L28.5 4Zm3.5 18a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z"
         />
-        <circle cx="32" cy="32" r="4.5" fill="#0b0d10" stroke="#c8d0da" stroke-width="1.2" />
+        <circle cx="32" cy="32" r="4.5" fill="#000000" />
       </svg>
     </div>
 
-    <!-- Global LiPo Battery Navbar -->
-    <header class="navbar-shell">
-      <nav id="lipo-navbar" class="lipo-battery" aria-label="Primary Navigation">
-        <div class="lipo-terminal" aria-hidden="true">
-          <span class="lipo-pin"></span>
-          <span class="lipo-pin"></span>
-        </div>
+    <!-- Realistic LiPo Battery Navbar (terminal on right, 5 cells, phone compact tap) -->
+    <header id="navbar-shell" class="navbar-shell">
+      <nav class="lipo-battery" aria-label="Primary Navigation">
         <div class="lipo-body">
-          <div id="lipo-charge-fill" class="lipo-charge-fill" aria-hidden="true"></div>
-          <ul class="lipo-cells" id="lipo-cells">
-            <!-- Populated dynamically from nexusData.navCells -->
-          </ul>
+          <div id="lipo-charge-fill" class="lipo-charge-fill" aria-hidden="true">
+            <div id="lipo-charge-pulse" class="lipo-charge-pulse"></div>
+          </div>
+          <!-- Desktop 5 segmented cells -->
+          <ul id="lipo-cells" class="lipo-cells"></ul>
+          <!-- Phone compact battery bar -->
+          <button
+            type="button"
+            id="lipo-mobile-trigger"
+            class="lipo-mobile-trigger"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+          >
+            <span class="lipo-mobile-brand">NEXUS // MENU</span>
+            <span id="lipo-voltage-mobile" class="lipo-voltage-mobile">0%</span>
+          </button>
         </div>
-        <div class="lipo-cap" aria-hidden="true">
+        <!-- Battery Terminal on the RIGHT -->
+        <div class="lipo-terminal-right" aria-hidden="true">
           <span id="lipo-voltage" class="lipo-voltage">0%</span>
+          <div class="lipo-pins">
+            <span class="lipo-pin"></span>
+            <span class="lipo-pin"></span>
+          </div>
         </div>
       </nav>
     </header>
 
-    <!-- Fixed 3D WebGL Studio Stage -->
-    <canvas id="webgl-stage" aria-hidden="true"></canvas>
+    <!-- Phone Full-Screen Menu -->
+    <div id="mobile-menu" class="mobile-menu" aria-hidden="true">
+      <button type="button" id="mobile-menu-close" class="mobile-menu-close" aria-label="Close menu">
+        CLOSE ✕
+      </button>
+      <ul id="mobile-menu-list" class="mobile-menu-list"></ul>
+    </div>
 
-    <!-- Scroll-Driven Experience -->
-    <main id="smooth-wrapper">
-      <!-- SCENE 1: ASSEMBLY -->
-      <section id="scene-assembly" class="scene scene-assembly" data-scene="assembly">
-        <div class="scene-sticky">
-          <div class="scene-header">
-            <span class="eyebrow">01 // PRECISION ASSEMBLY</span>
-            <h1 class="scene-title">SCROLL TO BUILD</h1>
-            <p class="scene-subtitle">
-              Every sub-system locks into tolerances as you scroll.
-            </p>
+    <!-- Main SPA Page Viewport -->
+    <main id="app-viewport" class="app-viewport"></main>
+
+    <!-- Global Footer -->
+    <footer id="site-footer" class="site-footer">
+      <div class="footer-top-line" id="footer-top-line" aria-hidden="true"></div>
+      <div class="footer-inner">
+        <div class="footer-main">
+          <div class="footer-cta-col">
+            <span class="section-eyebrow">JOIN NEXUS</span>
+            <h2 class="footer-heading">Your first robot starts here.</h2>
+            <a href="#/contact" data-route="contact" class="btn-primary magnetic-btn clickable" id="footer-join-btn">
+              Join NEXUS
+            </a>
           </div>
 
-          <!-- Active Part HUD Callout -->
-          <aside class="part-callout" id="part-callout" aria-live="polite">
-            <div class="callout-code" id="callout-code">SYS-01</div>
-            <h2 class="callout-title" id="callout-title">Carbon Monocoque Chassis</h2>
-            <p class="callout-spec" id="callout-spec">
-              2.5mm Quasi-Isotropic Carbon Fiber • CNC Bulkhead
-            </p>
-            <div class="callout-progress-dots" id="callout-dots" aria-hidden="true"></div>
-          </aside>
-
-          <div class="scroll-cue" id="scroll-cue">
-            <span>SCROLL TO ASSEMBLE</span>
-            <div class="scroll-cue-line"></div>
+          <div class="footer-drone-col" aria-hidden="true">
+            <img src="./assets/drone-cutout.webp" alt="" class="footer-drone" id="footer-drone" />
           </div>
         </div>
-      </section>
 
-      <!-- SCENE 2: BINDING -->
-      <section id="scene-binding" class="scene scene-binding" data-scene="binding">
-        <div class="scene-sticky">
-          <div class="binding-hud">
-            <span class="eyebrow">02 // TELEMETRY LINK</span>
-            <h2 class="scene-title">RF BINDING</h2>
-            <div class="binding-status-card">
-              <div class="status-row">
-                <span class="status-label">TX PROTOCOL</span>
-                <span class="status-val">2.4GHz FHSS-4</span>
-              </div>
-              <div class="status-row">
-                <span class="status-label">RECEIVER LED</span>
-                <span class="status-val" id="rx-led-status">
-                  <span class="led-dot blinking" id="rx-led-dot"></span>
-                  <span id="rx-led-text">SEARCHING...</span>
-                </span>
-              </div>
-              <div class="binding-bar-track">
-                <div class="binding-bar-fill" id="binding-bar-fill"></div>
-              </div>
-              <div class="binding-state-text" id="binding-state-text">BINDING...</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SCENE 3: IGNITION -->
-      <section id="scene-ignition" class="scene scene-ignition" data-scene="ignition">
-        <div class="scene-sticky">
-          <div class="ignition-hud">
-            <span class="eyebrow">03 // FULL THROTTLE</span>
-            <h2 class="scene-title">IGNITION</h2>
-            <div class="telemetry-grid">
-              <div class="telemetry-cell">
-                <span class="t-label">RPM</span>
-                <span class="t-value" id="hud-rpm">0</span>
-              </div>
-              <div class="telemetry-cell">
-                <span class="t-label">THROTTLE</span>
-                <span class="t-value" id="hud-throttle">0%</span>
-              </div>
-              <div class="telemetry-cell">
-                <span class="t-label">HEADLIGHTS</span>
-                <span class="t-value" id="hud-lights">OFF</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SCENE 4: REVEAL -->
-      <section id="scene-reveal" class="scene scene-reveal" data-scene="reveal">
-        <div class="scene-sticky reveal-stage">
-          <!-- Light Trails SVG Drawing the Metallic Silver NEXUS Logo -->
-          <div class="nexus-logo-wrap">
-            <svg
-              id="nexus-logo-svg"
-              class="nexus-logo-svg"
-              viewBox="0 0 320 140"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-label="NEXUS Geometric Emblem"
-            >
-              <defs>
-                <linearGradient id="silverStroke" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#ffffff" />
-                  <stop offset="45%" stop-color="#c8d0da" />
-                  <stop offset="100%" stop-color="#6c7888" />
-                </linearGradient>
-                <linearGradient id="cyanTrail" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.2" />
-                  <stop offset="50%" stop-color="#00e5ff" />
-                  <stop offset="100%" stop-color="#e4faff" />
-                </linearGradient>
-                <filter id="cyanGlow" x="-20%" y="-20%" width="140%" height="140%">
-                  <feGaussianBlur stdDeviation="3.5" result="blur" />
-                  <feMerge>
-                    <feMergeNode in="blur" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
-              </defs>
-              <!-- Outer aerodynamic hex/wing frame -->
-              <path
-                class="logo-trail-path"
-                d="M 24 106 L 56 26 L 138 26 L 160 54 L 182 26 L 264 26 L 296 106 L 238 106 L 210 66 L 160 118 L 110 66 L 82 106 Z"
-                stroke="url(#silverStroke)"
-                stroke-width="3.5"
-                stroke-linejoin="round"
-                stroke-linecap="round"
-              />
-              <!-- Inner electric cyan light-trail accent -->
-              <path
-                class="logo-trail-accent"
-                d="M 48 92 L 74 42 L 130 42 L 160 76 L 190 42 L 246 42 L 272 92"
-                stroke="url(#cyanTrail)"
-                stroke-width="2"
-                stroke-linecap="round"
-                filter="url(#cyanGlow)"
-              />
-            </svg>
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <img src="./nexus-logo.svg" alt="NEXUS Logo" class="footer-logo" />
+            <p class="footer-tagline">Assemble. Activate. Launch.</p>
           </div>
 
-          <h2 class="nexus-wordmark" id="nexus-wordmark">NEXUS</h2>
-          <p class="nexus-tagline" id="nexus-tagline">Assemble. Activate. Launch.</p>
+          <div>
+            <div class="footer-col-title">NAVIGATION</div>
+            <ul class="footer-links" id="footer-quick-links"></ul>
+          </div>
+
+          <div>
+            <div class="footer-col-title">CONTACT</div>
+            <p class="footer-meta" id="footer-email"></p>
+            <p class="footer-meta" id="footer-address"></p>
+          </div>
+
+          <div>
+            <div class="footer-col-title">SOCIAL</div>
+            <ul class="footer-links" id="footer-social-links"></ul>
+          </div>
         </div>
-      </section>
 
-      <!-- Placeholder Anchor Sections for Navbar Targets (Scenes 5-11 coming in Phase 2) -->
-      <section id="section-team" class="phase2-placeholder">
-        <span class="eyebrow">COMING IN PHASE 2 // SCENES 5–6</span>
-        <h3>Meet Our Faculty &amp; Core Team</h3>
-        <p>Scanning portrait cards &amp; swipeable hardware-board team stack.</p>
-      </section>
+        <div class="footer-bottom">
+          <span>© 2026 NEXUS Robotics &amp; Automation Club</span>
+          <span id="footer-college"></span>
+        </div>
+      </div>
+    </footer>
 
-      <section id="section-achievements" class="phase2-placeholder">
-        <span class="eyebrow">COMING IN PHASE 2 // SCENES 7–8</span>
-        <h3>Achievements &amp; Quadcopter Landing</h3>
-        <p>Energy-line counter reveal &amp; realistic 3D drone landing sequence.</p>
-      </section>
-
-      <section id="section-gallery" class="phase2-placeholder">
-        <span class="eyebrow">COMING IN PHASE 2 // SCENES 9–10</span>
-        <h3>Events Concluded &amp; Gallery</h3>
-        <p>Event timeline &amp; masonry photo grid with smooth zoom.</p>
-      </section>
-
-      <footer id="section-contact" class="phase2-placeholder">
-        <span class="eyebrow">COMING IN PHASE 2 // SCENE 11</span>
-        <h3>Contact &amp; Join NEXUS</h3>
-        <p>Club details, college address, social links &amp; blinking drone beacons.</p>
-      </footer>
-    </main>
+    <!-- Gallery Flip Lightbox -->
+    <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Gallery preview">
+      <button type="button" id="lightbox-close" class="lightbox-close clickable" aria-label="Close lightbox">
+        CLOSE (ESC) ✕
+      </button>
+      <div class="lightbox-stage" id="lightbox-stage"></div>
+    </div>
 
     <script type="module" src="/src/main.js"></script>
   </body>
