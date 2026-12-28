@@ -1,9 +1,8 @@
 import { nexusData } from '../data/data.js';
+import { soundEngine } from '../audio/soundEngine.js';
 
 /**
- * Global LiPo Battery Navbar (terminal on right, 5 cells, red/amber/green fill,
- * charging pulse while scrolling, shrink/hide on scroll, phone tap menu),
- * Desktop Metal Gear Cursor, and Footer wiring.
+ * Global LiPo Battery Navbar, Sound Toggle, Back-to-Top, Card Spotlight & Metal Gear Cursor.
  */
 export function initGlobalUI(lenis, onNavigate) {
   const navbarShell = document.getElementById('navbar-shell');
@@ -19,6 +18,29 @@ export function initGlobalUI(lenis, onNavigate) {
   const mobileMenu = document.getElementById('mobile-menu');
   const mobileMenuList = document.getElementById('mobile-menu-list');
   const mobileMenuClose = document.getElementById('mobile-menu-close');
+
+  const soundBtn = document.getElementById('sound-toggle-btn');
+  const soundLabel = document.getElementById('sound-toggle-label');
+  const backToTopBtn = document.getElementById('back-to-top-btn');
+
+  // Sound toggle (off by default, persisted in localStorage)
+  function syncSoundUI() {
+    if (!soundBtn || !soundLabel) return;
+    soundBtn.classList.toggle('is-on', soundEngine.enabled);
+    soundBtn.setAttribute('aria-pressed', String(soundEngine.enabled));
+    soundLabel.textContent = soundEngine.enabled ? 'Sound on' : 'Sound off';
+  }
+  syncSoundUI();
+  soundBtn?.addEventListener('click', () => {
+    soundEngine.setEnabled(!soundEngine.enabled);
+    syncSoundUI();
+  });
+
+  // Back to Top
+  backToTopBtn?.addEventListener('click', () => {
+    if (lenis) lenis.scrollTo(0, { duration: 1.1 });
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
 
   // Populate desktop cells + phone menu + footer links
   cellsContainer.innerHTML = '';
@@ -127,17 +149,27 @@ export function initGlobalUI(lenis, onNavigate) {
     onNavigate('contact');
   });
 
-  // Magnetic Join button on desktop
-  const magBtn = document.getElementById('footer-join-btn');
-  if (magBtn && window.matchMedia('(pointer: fine)').matches) {
-    magBtn.addEventListener('mousemove', (e) => {
-      const r = magBtn.getBoundingClientRect();
-      const dx = (e.clientX - (r.left + r.width / 2)) * 0.22;
-      const dy = (e.clientY - (r.top + r.height / 2)) * 0.22;
-      magBtn.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+  // Magnetic buttons on desktop
+  if (window.matchMedia('(pointer: fine)').matches) {
+    document.querySelectorAll('.magnetic-btn').forEach((btn) => {
+      btn.addEventListener('mousemove', (e) => {
+        const r = btn.getBoundingClientRect();
+        const dx = (e.clientX - (r.left + r.width / 2)) * 0.2;
+        const dy = (e.clientY - (r.top + r.height / 2)) * 0.2;
+        btn.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+      });
+      btn.addEventListener('mouseleave', () => {
+        btn.style.transform = 'translate3d(0, 0, 0)';
+      });
     });
-    magBtn.addEventListener('mouseleave', () => {
-      magBtn.style.transform = 'translate3d(0, 0, 0)';
+
+    // Soft light following cursor on cards
+    document.addEventListener('mousemove', (e) => {
+      const card = e.target?.closest?.('.build-panel, .ach-card, .ach-page-card, .flight-card, .team-flip-face');
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
+      card.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
     });
   }
 
@@ -154,19 +186,19 @@ export function initGlobalUI(lenis, onNavigate) {
 
   function updateBatteryOnScroll() {
     const currentY = window.scrollY;
-    const docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const progress = Math.min(1, Math.max(0, currentY / docHeight));
+    const mainEl = document.getElementById('main-content');
+    const hasIntro = Boolean(document.getElementById('intro-section'));
+    const startY = hasIntro && mainEl ? mainEl.offsetTop : 0;
+    const endY = Math.max(startY + 1, document.documentElement.scrollHeight - window.innerHeight);
+    const progress = Math.min(1, Math.max(0, (currentY - startY) / (endY - startY)));
     const pct = Math.round(progress * 100);
     const volts = (9.9 + progress * 2.7).toFixed(1);
 
-    // Transform-only continuous liquid fill (no width animation)
     chargeFill.style.transform = `scaleX(${progress})`;
     if (voltageEl) voltageEl.textContent = pct >= 100 ? 'FULL' : `${pct}%`;
     if (voltsEl) voltsEl.textContent = `${volts}V`;
     if (voltageMobileEl) voltageMobileEl.textContent = pct >= 100 ? 'FULL' : `${pct}%`;
 
-    // Smooth colour blending: Red (<34%) -> Amber (34-66%) -> Green (>66%)
-    // Kept rich/dark enough so white labels always stay crisp and readable
     const RED = [155, 36, 40];
     const RED_EDGE = [235, 78, 84];
     const AMBER = [168, 102, 16];
@@ -192,27 +224,30 @@ export function initGlobalUI(lenis, onNavigate) {
     document.documentElement.style.setProperty('--charge-color', `rgb(${fillRGB.join(',')})`);
     document.documentElement.style.setProperty('--charge-edge', `rgb(${edgeRGB.join(',')})`);
 
-    // 100% soft green glow
     lipoBattery?.classList.toggle('is-full', pct >= 100);
 
-    // Charging pulse while scrolling
     if (chargePulse && currentY !== lastScrollY) {
       chargePulse.classList.add('is-pulsing');
       clearTimeout(pulseTimeout);
       pulseTimeout = setTimeout(() => chargePulse.classList.remove('is-pulsing'), 380);
     }
 
-    // After 80px scroll: shrink from 56px to 46px; hide on fast scroll down, return on scroll up
     if (navbarShell && !introMode) {
-      navbarShell.classList.toggle('is-compact', currentY > 80);
+      navbarShell.classList.toggle('is-compact', currentY > startY + 80);
       const delta = currentY - lastScrollY;
-      if (currentY > 180) {
+      if (currentY > startY + 180) {
         if (delta > 16) navbarShell.classList.add('is-hidden-nav');
         else if (delta < -6) navbarShell.classList.remove('is-hidden-nav');
       } else {
         navbarShell.classList.remove('is-hidden-nav');
       }
     }
+
+    // Back-to-top visibility
+    if (backToTopBtn) {
+      backToTopBtn.classList.toggle('is-visible', !introMode && currentY > startY + 420);
+    }
+
     lastScrollY = currentY;
   }
 

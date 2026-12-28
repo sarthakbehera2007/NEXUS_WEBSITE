@@ -86,6 +86,45 @@ export const nexusData = {
     body: 'NEXUS is the robotics and automation club of [College Name]. We learn by building. Members design parts, solder circuits, write code and test machines together. No experience needed to start.'
   },
 
+  whatWeBuild: [
+    {
+      num: '01',
+      title: 'Microcontrollers',
+      desc: 'Program Arduino, ESP32 and STM32 boards that sense and decide.',
+      icon: 'mcu'
+    },
+    {
+      num: '02',
+      title: 'Drones',
+      desc: 'Build frames, tune flight controllers and learn to fly safely.',
+      icon: 'drone'
+    },
+    {
+      num: '03',
+      title: 'RC and Sumo',
+      desc: 'Race for speed, or push your rival out of the ring.',
+      icon: 'rc'
+    },
+    {
+      num: '04',
+      title: 'Transmitters',
+      desc: 'Understand radio links, channels and receivers.',
+      icon: 'tx'
+    },
+    {
+      num: '05',
+      title: 'Rovers',
+      desc: 'Build machines that handle rough ground.',
+      icon: 'rover'
+    },
+    {
+      num: '06',
+      title: 'CAD',
+      desc: 'Design parts in 3D before making them.',
+      icon: 'cad'
+    }
+  ],
+
   faculty: [
     {
       name: 'Sample Faculty 1',

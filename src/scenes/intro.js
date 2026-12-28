@@ -2,6 +2,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { nexusData } from '../data/data.js';
+import { soundEngine } from '../audio/soundEngine.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -129,8 +130,14 @@ export function initIntro({ assemblyFrames }, globalUI, lenis) {
     (context) => {
       const { isPhone } = context.conditions;
 
+      let lastActiveLabel = '';
+      let bindBeeped = false;
+      let boundToned = false;
+      let driveWhined = false;
+      let nexusHitPlayed = false;
+
       function renderProgress(p) {
-        // 1. Assembly canvas frames (0-55%, then swaps seamlessly to #drive-layer at 55%)
+        // 1. Assembly canvas frames (0-55%, then swaps seamlessly to #drive-layer at 59%)
         const lastIdx = assemblyFrames.length - 1;
         if (p < 0.35) {
           const ratio = Math.max(0, p / 0.35);
@@ -140,15 +147,34 @@ export function initIntro({ assemblyFrames }, globalUI, lenis) {
           drawImageContained(assemblyFrames[lastIdx], `asm_${lastIdx}`);
         }
 
-        // 2. Leader labels (0-35% only, one at a time)
+        // 2. Leader labels (0-35% only, one at a time) + click sound when part locks
+        let activeLbl = '';
         labelEls.forEach(({ cfg, group }) => {
           const show = p >= cfg.start && p <= cfg.end;
           group.style.opacity = show ? '1' : '0';
+          if (show) activeLbl = cfg.id;
         });
+        if (activeLbl && activeLbl !== lastActiveLabel) {
+          soundEngine.playClick();
+        }
+        lastActiveLabel = activeLbl;
 
-        // 3. Transmitter OLED state (35-55%)
+        // 3. Transmitter OLED state (35-55%) + BINDING/BOUND cues
         const bindP = Math.min(1, Math.max(0, (p - 0.4) / 0.12));
         const isBound = bindP >= 0.96;
+        if (p >= 0.4 && p < 0.5 && !bindBeeped) {
+          bindBeeped = true;
+          soundEngine.playBindBeep();
+        } else if (p < 0.36) {
+          bindBeeped = false;
+        }
+        if (isBound && p < 0.56 && !boundToned) {
+          boundToned = true;
+          soundEngine.playBoundTone();
+        } else if (!isBound) {
+          boundToned = false;
+        }
+
         if (txOledBar) txOledBar.style.transform = `scaleX(${bindP})`;
         if (txOledState) {
           txOledState.textContent = isBound ? 'BOUND' : 'BINDING...';
@@ -158,7 +184,14 @@ export function initIntro({ assemblyFrames }, globalUI, lenis) {
           txOledMeta.textContent = isBound ? 'LINK LOCKED • 2.1MS' : `SYNC ${Math.round(bindP * 100)}%`;
         }
 
-        // 4. Directional motion blur grows with launch speed (62% -> 74%)
+        // 4. Directional motion blur + motor whine on drive
+        if (p >= 0.635 && p < 0.72 && !driveWhined) {
+          driveWhined = true;
+          soundEngine.playMotorWhine();
+        } else if (p < 0.60) {
+          driveWhined = false;
+        }
+
         if (driveBlurNode) {
           const launchT = Math.min(1, Math.max(0, (p - 0.62) / 0.11));
           const blurX = (launchT * launchT * 11).toFixed(2);
@@ -166,7 +199,15 @@ export function initIntro({ assemblyFrames }, globalUI, lenis) {
           driveBlurNode.setAttribute('stdDeviation', `${blurX} ${blurY}`);
         }
 
-        // 5. Navbar hidden during intro; drops in after NEXUS appears (>= 0.84)
+        // 5. Soft hit at NEXUS reveal
+        if (p >= 0.76 && !nexusHitPlayed) {
+          nexusHitPlayed = true;
+          soundEngine.playNexusHit();
+        } else if (p < 0.71) {
+          nexusHitPlayed = false;
+        }
+
+        // 6. Navbar hidden during intro; drops in after NEXUS appears (>= 0.84)
         globalUI.setNavbarVisible(p >= 0.84);
         if (skipBtn) skipBtn.style.opacity = p >= 0.84 ? '0' : '1';
       }
@@ -189,6 +230,9 @@ export function initIntro({ assemblyFrames }, globalUI, lenis) {
           }
         }
       });
+
+      // Slow 1.00 -> 1.05 zoom during assembly (0-35%)
+      tl.fromTo(carBox, { scale: 1.0 }, { scale: 1.05, duration: 0.35, ease: 'none' }, 0);
 
       // 35-55%: Car moves left & shrinks to 50% width; Transmitter rises on right
       tl.to(
@@ -283,20 +327,20 @@ export function initIntro({ assemblyFrames }, globalUI, lenis) {
         0.635
       );
 
-      // Fade trails & hide car layer completely before NEXUS reveal (0.71-0.74)
-      tl.to([driveTrails, driveReflection], { opacity: 0, duration: 0.03, ease: 'power1.out' }, 0.71);
-      tl.set(driveLayer, { opacity: 0 }, 0.74);
+      // Fade trails & hide car layer completely, overlapping into NEXUS logo wipe with zero empty frame
+      tl.to([driveTrails, driveReflection], { opacity: 0, duration: 0.025, ease: 'power1.out' }, 0.71);
+      tl.set(driveLayer, { opacity: 0 }, 0.735);
 
-      // 73.5-92%: Straight into NEXUS logo wipe with zero empty frame
+      // 71.5-92%: Straight into NEXUS logo wipe with zero empty screen
       tl.to(
         revealLogo,
         {
           opacity: 1,
           clipPath: 'inset(0 0% 0 0)',
-          duration: 0.04,
+          duration: 0.045,
           ease: 'power2.inOut'
         },
-        0.735
+        0.715
       );
       tl.to(
         split.chars,
