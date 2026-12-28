@@ -49,39 +49,74 @@
       </svg>
     </div>
 
-    <!-- Realistic LiPo Battery Navbar (terminal on right, 5 cells, phone compact tap) -->
+    <!-- Premium LiPo Battery Pack Navbar (HTML + CSS + SVG, no images) -->
     <header id="navbar-shell" class="navbar-shell">
-      <nav class="lipo-battery" aria-label="Primary Navigation">
-        <div class="lipo-body">
-          <div id="lipo-charge-fill" class="lipo-charge-fill" aria-hidden="true">
-            <div id="lipo-charge-pulse" class="lipo-charge-pulse"></div>
+      <nav class="lipo-battery" id="lipo-battery" aria-label="Primary Navigation">
+        <!-- Left end: red & black power leads + yellow XT60 plug -->
+        <svg class="lipo-xt60" viewBox="0 0 64 56" width="64" height="56" aria-hidden="true">
+          <!-- Black negative lead -->
+          <path d="M64 38 C52 38, 48 34, 38 34" fill="none" stroke="#1d222a" stroke-width="5.5" stroke-linecap="round" />
+          <path d="M64 38 C52 38, 48 34, 38 34" fill="none" stroke="#39414e" stroke-width="1" stroke-linecap="round" />
+          <!-- Red positive lead -->
+          <path d="M64 19 C52 19, 48 23, 38 23" fill="none" stroke="#b92b27" stroke-width="5.5" stroke-linecap="round" />
+          <path d="M64 19 C52 19, 48 23, 38 23" fill="none" stroke="#e85d56" stroke-width="1" stroke-linecap="round" />
+          <!-- Yellow XT60 plug housing -->
+          <path d="M8 14 H36 Q40 14 40 18 V38 Q40 42 36 42 H8 L2 36 V20 Z" fill="#f0b429" stroke="#a67206" stroke-width="1.4" />
+          <line x1="16" y1="14" x2="16" y2="42" stroke="#c88d10" stroke-width="1.2" />
+          <!-- Brass bullet sockets -->
+          <circle cx="28" cy="23" r="3.6" fill="#3a2904" stroke="#ffd873" stroke-width="1.2" />
+          <circle cx="28" cy="34" r="3.6" fill="#3a2904" stroke="#ffd873" stroke-width="1.2" />
+          <text x="8" y="31" font-family="monospace" font-size="6.5" font-weight="700" fill="#4a3303">XT</text>
+        </svg>
+
+        <!-- Matte Battery Casing -->
+        <div class="lipo-casing" id="lipo-casing">
+          <!-- Thin orange top label stripe -->
+          <div class="lipo-top-stripe" aria-hidden="true"></div>
+          <div class="lipo-body">
+            <!-- Continuous liquid energy charge fill behind cells -->
+            <div id="lipo-charge-fill" class="lipo-charge-fill" aria-hidden="true">
+              <div class="lipo-sheen" aria-hidden="true"></div>
+              <div id="lipo-charge-pulse" class="lipo-charge-pulse" aria-hidden="true"></div>
+              <div class="lipo-leading-edge" aria-hidden="true"></div>
+            </div>
+
+            <!-- Desktop 5 segmented cells -->
+            <ul id="lipo-cells" class="lipo-cells"></ul>
+
+            <!-- Phone compact trigger -->
+            <button
+              type="button"
+              id="lipo-mobile-trigger"
+              class="lipo-mobile-trigger"
+              aria-expanded="false"
+              aria-controls="mobile-menu"
+              aria-label="Open navigation menu"
+            >
+              <span class="lipo-mobile-left">
+                <svg class="lipo-menu-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                  <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+                <span class="lipo-mobile-brand">NEXUS</span>
+              </span>
+              <span id="lipo-voltage-mobile" class="lipo-lcd-inline">0%</span>
+            </button>
           </div>
-          <!-- Desktop 5 segmented cells -->
-          <ul id="lipo-cells" class="lipo-cells"></ul>
-          <!-- Phone compact battery bar -->
-          <button
-            type="button"
-            id="lipo-mobile-trigger"
-            class="lipo-mobile-trigger"
-            aria-expanded="false"
-            aria-controls="mobile-menu"
-          >
-            <span class="lipo-mobile-brand">NEXUS // MENU</span>
-            <span id="lipo-voltage-mobile" class="lipo-voltage-mobile">0%</span>
-          </button>
         </div>
-        <!-- Battery Terminal on the RIGHT -->
-        <div class="lipo-terminal-right" aria-hidden="true">
-          <span id="lipo-voltage" class="lipo-voltage">0%</span>
-          <div class="lipo-pins">
-            <span class="lipo-pin"></span>
-            <span class="lipo-pin"></span>
-          </div>
+
+        <!-- Right end: decorative LCD readout + metal terminal cap -->
+        <div class="lipo-lcd" aria-hidden="true">
+          <span id="lipo-voltage" class="lipo-lcd-pct">0%</span>
+          <span id="lipo-volts" class="lipo-lcd-volts">9.9V</span>
+        </div>
+        <div class="lipo-cap-right" aria-hidden="true">
+          <span class="lipo-cap-rib"></span>
+          <span class="lipo-cap-rib"></span>
         </div>
       </nav>
     </header>
 
-    <!-- Phone Full-Screen Menu -->
+    <!-- Phone Full-Screen Menu (5 large cells charging in sequentially) -->
     <div id="mobile-menu" class="mobile-menu" aria-hidden="true">
       <button type="button" id="mobile-menu-close" class="mobile-menu-close" aria-label="Close menu">
         CLOSE ✕
@@ -112,7 +147,9 @@
 
         <div class="footer-grid">
           <div class="footer-brand">
-            <img src="./nexus-logo.svg" alt="NEXUS Logo" class="footer-logo" />
+            <a href="#/home" id="footer-logo-link" class="footer-logo-link clickable" aria-label="Replay NEXUS Intro">
+              <img src="./nexus-logo.svg" alt="NEXUS Logo" class="footer-logo" />
+            </a>
             <p class="footer-tagline">Assemble. Activate. Launch.</p>
           </div>
 

@@ -8,7 +8,15 @@ import { renderSubPageMarkup, initSubPage } from './pages/subPages.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const VALID_ROUTES = ['home', 'team', 'achievements', 'gallery', 'contact'];
+// Manual scroll restoration on reload so page always starts at Scene 1
+if ('scrollRestoration' in history) {
+  history.scrollRestoration = 'manual';
+}
+ScrollTrigger.clearScrollMemory('manual');
+sessionStorage.removeItem('nexus_intro_seen');
+window.addEventListener('beforeunload', () => window.scrollTo(0, 0));
+
+const VALID_ROUTES = ['home', 'team', 'achievements', 'gallery', 'events', 'contact'];
 
 function getRouteFromHash() {
   const raw = window.location.hash.replace(/^#\/?/, '').toLowerCase();
@@ -51,12 +59,19 @@ async function bootstrap() {
   const viewport = document.getElementById('app-viewport');
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Scroll to 0 before ScrollTrigger is created
+  window.scrollTo(0, 0);
+
   const initialRoute = getRouteFromHash();
-  const introAlreadySeen = sessionStorage.getItem('nexus_intro_seen') === '1';
-  const shouldPlayIntroOnFirstLoad = initialRoute === 'home' && !introAlreadySeen && !prefersReduced;
+  if (initialRoute === 'home' && window.location.hash) {
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
 
   let introAssets = null;
-  if (shouldPlayIntroOnFirstLoad) {
+  let introPlayedOnThisLoad = false;
+
+  async function ensureIntroAssets() {
+    if (introAssets) return introAssets;
     const isPhone = window.innerWidth < 768;
     const step = isPhone ? 2 : 1;
     const assemblyUrls = [];
@@ -74,7 +89,11 @@ async function bootstrap() {
     introAssets = {
       assemblyFrames: allLoaded.slice(0, assemblyUrls.length)
     };
-    sessionStorage.setItem('nexus_intro_seen', '1');
+    return introAssets;
+  }
+
+  if (initialRoute === 'home' && !prefersReduced) {
+    await ensureIntroAssets();
   } else {
     if (loaderFill) loaderFill.style.transform = 'scaleX(1)';
     if (loaderPct) loaderPct.textContent = '100%';
@@ -88,6 +107,7 @@ async function bootstrap() {
       });
 
   if (lenis) {
+    lenis.scrollTo(0, { immediate: true });
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add((time) => {
       lenis.raf(time * 1000);
@@ -100,7 +120,20 @@ async function bootstrap() {
 
   const globalUI = initGlobalUI(lenis, (targetRoute) => {
     if (targetRoute === currentRoute) return;
-    window.location.hash = `#/${targetRoute}`;
+    if (targetRoute === 'home') {
+      history.pushState(null, '', window.location.pathname + window.location.search);
+      mountRoute('home', false, false);
+    } else {
+      window.location.hash = `#/${targetRoute}`;
+    }
+  });
+
+  // Clicking the footer logo replays the intro from Scene 1
+  document.getElementById('footer-logo-link')?.addEventListener('click', async (e) => {
+    e.preventDefault();
+    history.pushState(null, '', window.location.pathname + window.location.search);
+    if (!prefersReduced) await ensureIntroAssets();
+    mountRoute('home', false, !prefersReduced);
   });
 
   // Footer orange top line & gentle hovering drone
@@ -132,7 +165,7 @@ async function bootstrap() {
     gsap.set(footerLine, { scaleX: 1 });
   }
 
-  function mountRoute(route, isInitial = false) {
+  function mountRoute(route, isInitial = false, playIntro = false) {
     currentRoute = route;
     globalUI.setActiveRoute(route);
 
@@ -145,21 +178,39 @@ async function bootstrap() {
         if (st.trigger !== document.getElementById('site-footer')) st.kill();
       });
 
-      const showIntro = isInitial && shouldPlayIntroOnFirstLoad && route === 'home';
+      window.scrollTo(0, 0);
+      if (lenis) lenis.scrollTo(0, { immediate: true });
+
+      const showIntro = playIntro && route === 'home' && !prefersReduced;
+      if (showIntro) introPlayedOnThisLoad = true;
+
       if (route === 'home') {
         viewport.innerHTML = renderHomeMarkup(showIntro);
-        currentCleanup = initHomePage(introAssets, globalUI, lenis, (r) => {
-          window.location.hash = `#/${r}`;
-        }, showIntro);
+        currentCleanup = initHomePage(
+          introAssets,
+          globalUI,
+          lenis,
+          (r) => {
+            if (r === 'home') {
+              history.pushState(null, '', window.location.pathname + window.location.search);
+              mountRoute('home', false, false);
+            } else {
+              window.location.hash = `#/${r}`;
+            }
+          },
+          showIntro
+        );
       } else {
         viewport.innerHTML = renderSubPageMarkup(route);
         globalUI.setNavbarVisible(true);
         currentCleanup = initSubPage(route);
       }
 
-      window.scrollTo(0, 0);
-      if (lenis) lenis.scrollTo(0, { immediate: true });
       ScrollTrigger.refresh();
+      if (isInitial) {
+        window.scrollTo(0, 0);
+        if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
+      }
       globalUI.refreshCharge();
 
       if (!prefersReduced && !isInitial) {
@@ -174,11 +225,13 @@ async function bootstrap() {
     }
   }
 
-  mountRoute(initialRoute, true);
+  mountRoute(initialRoute, true, initialRoute === 'home' && !prefersReduced);
 
   window.addEventListener('hashchange', () => {
     const next = getRouteFromHash();
-    if (next !== currentRoute) mountRoute(next, false);
+    if (next !== currentRoute) {
+      mountRoute(next, false, false);
+    }
   });
 
   if (prefersReduced) {

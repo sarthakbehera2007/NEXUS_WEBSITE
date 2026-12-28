@@ -7,10 +7,12 @@ import { nexusData } from '../data/data.js';
  */
 export function initGlobalUI(lenis, onNavigate) {
   const navbarShell = document.getElementById('navbar-shell');
+  const lipoBattery = document.getElementById('lipo-battery');
   const cellsContainer = document.getElementById('lipo-cells');
   const chargeFill = document.getElementById('lipo-charge-fill');
   const chargePulse = document.getElementById('lipo-charge-pulse');
   const voltageEl = document.getElementById('lipo-voltage');
+  const voltsEl = document.getElementById('lipo-volts');
   const voltageMobileEl = document.getElementById('lipo-voltage-mobile');
 
   const mobileTrigger = document.getElementById('lipo-mobile-trigger');
@@ -24,13 +26,14 @@ export function initGlobalUI(lenis, onNavigate) {
   const cellLinks = [];
   const mobileLinks = [];
 
-  nexusData.navCells.forEach((cell) => {
+  nexusData.navCells.forEach((cell, idx) => {
     const li = document.createElement('li');
+    li.className = 'lipo-cell-slot';
     const a = document.createElement('a');
     a.href = `#/${cell.route}`;
     a.dataset.route = cell.route;
     a.className = 'lipo-cell-link clickable';
-    a.textContent = cell.label;
+    a.innerHTML = `<span class="lipo-cell-spark" aria-hidden="true"></span><span class="lipo-cell-text">${cell.label}</span>`;
     a.addEventListener('click', (e) => {
       e.preventDefault();
       onNavigate(cell.route);
@@ -40,11 +43,13 @@ export function initGlobalUI(lenis, onNavigate) {
     cellLinks.push({ route: cell.route, el: a });
 
     const mLi = document.createElement('li');
+    mLi.className = 'mobile-menu-item';
+    mLi.style.setProperty('--cell-delay', `${idx * 75}ms`);
     const mA = document.createElement('a');
     mA.href = `#/${cell.route}`;
     mA.dataset.route = cell.route;
     mA.className = 'mobile-menu-link';
-    mA.textContent = cell.label;
+    mA.innerHTML = `<span class="mobile-cell-fill" aria-hidden="true"></span><span class="mobile-cell-label">${cell.label}</span>`;
     mA.addEventListener('click', (e) => {
       e.preventDefault();
       closeMobileMenu();
@@ -140,33 +145,69 @@ export function initGlobalUI(lenis, onNavigate) {
   let pulseTimeout = null;
   let introMode = false;
 
+  function lerpColor(c1, c2, t) {
+    const r = Math.round(c1[0] + (c2[0] - c1[0]) * t);
+    const g = Math.round(c1[1] + (c2[1] - c1[1]) * t);
+    const b = Math.round(c1[2] + (c2[2] - c1[2]) * t);
+    return [r, g, b];
+  }
+
   function updateBatteryOnScroll() {
     const currentY = window.scrollY;
     const docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     const progress = Math.min(1, Math.max(0, currentY / docHeight));
     const pct = Math.round(progress * 100);
+    const volts = (9.9 + progress * 2.7).toFixed(1);
 
+    // Transform-only continuous liquid fill (no width animation)
     chargeFill.style.transform = `scaleX(${progress})`;
-    if (voltageEl) voltageEl.textContent = `${pct}%`;
-    if (voltageMobileEl) voltageMobileEl.textContent = `${pct}%`;
+    if (voltageEl) voltageEl.textContent = pct >= 100 ? 'FULL' : `${pct}%`;
+    if (voltsEl) voltsEl.textContent = `${volts}V`;
+    if (voltageMobileEl) voltageMobileEl.textContent = pct >= 100 ? 'FULL' : `${pct}%`;
 
-    // Red 0-33%, Amber 34-66%, Green 67-100%
-    const color = pct <= 33 ? '#E5484D' : pct <= 66 ? '#F5A524' : '#30A46C';
-    document.documentElement.style.setProperty('--charge-color', color);
+    // Smooth colour blending: Red (<34%) -> Amber (34-66%) -> Green (>66%)
+    // Kept rich/dark enough so white labels always stay crisp and readable
+    const RED = [155, 36, 40];
+    const RED_EDGE = [235, 78, 84];
+    const AMBER = [168, 102, 16];
+    const AMBER_EDGE = [245, 165, 36];
+    const GREEN = [28, 118, 72];
+    const GREEN_EDGE = [48, 194, 122];
 
-    // Charging pulse while scrolling
-    if (chargePulse) {
-      chargePulse.classList.add('is-pulsing');
-      clearTimeout(pulseTimeout);
-      pulseTimeout = setTimeout(() => chargePulse.classList.remove('is-pulsing'), 320);
+    let fillRGB, edgeRGB;
+    if (progress <= 0.34) {
+      const t = progress / 0.34;
+      fillRGB = lerpColor(RED, AMBER, t * 0.35);
+      edgeRGB = lerpColor(RED_EDGE, AMBER_EDGE, t * 0.35);
+    } else if (progress <= 0.66) {
+      const t = (progress - 0.34) / 0.32;
+      fillRGB = lerpColor(AMBER, GREEN, t * 0.55);
+      edgeRGB = lerpColor(AMBER_EDGE, GREEN_EDGE, t * 0.55);
+    } else {
+      const t = (progress - 0.66) / 0.34;
+      fillRGB = lerpColor(lerpColor(AMBER, GREEN, 0.55), GREEN, t);
+      edgeRGB = lerpColor(lerpColor(AMBER_EDGE, GREEN_EDGE, 0.55), GREEN_EDGE, t);
     }
 
-    // Shrink after scrolling, hide on fast scroll down, return on scroll up
+    document.documentElement.style.setProperty('--charge-color', `rgb(${fillRGB.join(',')})`);
+    document.documentElement.style.setProperty('--charge-edge', `rgb(${edgeRGB.join(',')})`);
+
+    // 100% soft green glow
+    lipoBattery?.classList.toggle('is-full', pct >= 100);
+
+    // Charging pulse while scrolling
+    if (chargePulse && currentY !== lastScrollY) {
+      chargePulse.classList.add('is-pulsing');
+      clearTimeout(pulseTimeout);
+      pulseTimeout = setTimeout(() => chargePulse.classList.remove('is-pulsing'), 380);
+    }
+
+    // After 80px scroll: shrink from 56px to 46px; hide on fast scroll down, return on scroll up
     if (navbarShell && !introMode) {
-      navbarShell.classList.toggle('is-compact', currentY > 120);
+      navbarShell.classList.toggle('is-compact', currentY > 80);
       const delta = currentY - lastScrollY;
-      if (currentY > 200) {
-        if (delta > 18) navbarShell.classList.add('is-hidden-nav');
+      if (currentY > 180) {
+        if (delta > 16) navbarShell.classList.add('is-hidden-nav');
         else if (delta < -6) navbarShell.classList.remove('is-hidden-nav');
       } else {
         navbarShell.classList.remove('is-hidden-nav');
