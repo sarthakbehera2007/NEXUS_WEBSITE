@@ -23,6 +23,7 @@ export const nexusData = {
     { id: 'home', label: 'Home', route: 'home' },
     { id: 'team', label: 'Team', route: 'team' },
     { id: 'achievements', label: 'Achievements', route: 'achievements' },
+    { id: 'event', label: 'Event', route: 'home', scrollTo: '#flight-log-section' },
     { id: 'gallery', label: 'Gallery', route: 'gallery' },
     { id: 'contact', label: 'Contact', route: 'contact' }
   ],
@@ -157,7 +158,7 @@ export const nexusData = {
       board: 'NVIDIA Jetson Orin Nano',
       linkedin: '#[linkedin-member-1]',
       photo: './assets/team/member-1.png',
-      boardPhoto: './assets/team/board-1.png',
+      boardPhoto: './assets/components/jetson-orin-nano.png',
       isPresident: true,
       isSample: true
     },
@@ -167,7 +168,7 @@ export const nexusData = {
       board: 'Raspberry Pi 5',
       linkedin: '#[linkedin-member-2]',
       photo: './assets/team/member-2.png',
-      boardPhoto: './assets/team/board-2.png',
+      boardPhoto: './assets/components/raspberry-pi-5.png',
       isSample: true
     },
     {
@@ -176,7 +177,7 @@ export const nexusData = {
       board: 'STM32 Nucleo',
       linkedin: '#[linkedin-member-3]',
       photo: './assets/team/member-3.png',
-      boardPhoto: './assets/team/board-3.png',
+      boardPhoto: './assets/components/stm32-nucleo.png',
       isSample: true
     },
     {
@@ -185,7 +186,7 @@ export const nexusData = {
       board: 'Teensy 4.1',
       linkedin: '#[linkedin-member-4]',
       photo: './assets/team/member-4.png',
-      boardPhoto: './assets/team/board-4.png',
+      boardPhoto: './assets/components/teensy-4-1.png',
       isSample: true
     },
     {
@@ -194,7 +195,7 @@ export const nexusData = {
       board: 'ESP32 DevKit',
       linkedin: '#[linkedin-member-5]',
       photo: './assets/team/member-5.png',
-      boardPhoto: './assets/team/board-5.png',
+      boardPhoto: './assets/components/esp32-devkit.png',
       isSample: true
     },
     {
@@ -203,30 +204,42 @@ export const nexusData = {
       board: 'Arduino Uno',
       linkedin: '#[linkedin-member-6]',
       photo: './assets/team/member-6.png',
-      boardPhoto: './assets/team/board-6.png',
+      boardPhoto: './assets/components/arduino-uno.png',
       isSample: true
     }
   ],
 
   achievements: [
     {
-      title: 'Sample Achievement 1',
-      metric: 0,
-      displayZero: '00',
-      detail: '[Competition / Track Placeholder]',
-      image: './assets/achievements/ach-1.png',
-      isSample: true
+      title: 'Death Race',
+      team: 'ExploitX',
+      position: '1st Position',
+      eventName: 'Death Race',
+      venue: 'NIT Rourkela',
+      year: '2026',
+      metric: 1,
+      displayZero: '1ST',
+      detail: 'Team ExploitX — NIT Rourkela',
+      image: './assets/achievements/exploitx-death-race-nit-rourkela.jpg',
+      isSample: false
     },
     {
-      title: 'Sample Achievement 2',
-      metric: 0,
-      displayZero: '00',
-      detail: '[Robots Built Placeholder]',
-      image: './assets/achievements/ach-2.png',
-      isSample: true
+      title: 'Build a Bot',
+      team: 'ExploitX',
+      position: '1st Position',
+      eventName: 'Build a Bot',
+      venue: 'SUIIT',
+      year: '2026',
+      metric: 1,
+      displayZero: '1ST',
+      detail: 'Team ExploitX — SUIIT',
+      image: './assets/achievements/exploitx-build-a-bot-suiit.jpg',
+      isSample: false
     },
     {
       title: 'Sample Achievement 3',
+      position: 'Record Pending',
+      year: '2026',
       metric: 0,
       displayZero: '00',
       detail: '[Drone Podium Placeholder]',
@@ -235,6 +248,8 @@ export const nexusData = {
     },
     {
       title: 'Sample Achievement 4',
+      position: 'Record Pending',
+      year: '2026',
       metric: 0,
       displayZero: '00',
       detail: '[Workshops Hosted Placeholder]',

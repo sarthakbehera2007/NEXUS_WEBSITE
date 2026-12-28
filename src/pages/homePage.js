@@ -3,8 +3,10 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import { nexusData } from '../data/data.js';
+import { eventsData } from '../data/eventsData.js';
 import { initIntro } from '../scenes/intro.js';
 import { renderTeamFlipCards, initTeamFlipInteractions } from './subPages.js';
+import { mountSpiralCalendar } from '../ui/spiralCalendar.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, MotionPathPlugin);
 
@@ -109,18 +111,22 @@ export function renderHomeMarkup(showIntro) {
   const achievementCards = nexusData.achievements
     .map(
       (a, idx) => `
-      <article class="ach-card ${idx % 2 === 0 ? 'is-left' : 'is-right'}">
-        <div class="ach-media-wrap">
-          <img src="${a.image}" alt="${a.title}" class="ach-media-img" loading="lazy" />
-          ${a.isSample ? '<span class="sample-badge">SAMPLE</span>' : ''}
+      <article class="ms-ach-card">
+        <div class="ms-ach-media">
+          <img
+            src="${a.image}"
+            alt="${a.team ? `${a.team} — ${a.eventName || a.title} (${a.venue}, ${a.year})` : a.title}"
+            class="ms-ach-img ${!a.isSample ? 'is-real-photo' : ''}"
+            loading="lazy"
+          />
         </div>
-        <div class="ach-card-body">
-          <div class="ach-card-head">
-            <span class="ach-index">0${idx + 1}</span>
+        <div class="ms-ach-body">
+          <div class="ms-ach-meta-row">
+            <span class="ms-ach-position">${a.position || `0${idx + 1}`}</span>
+            <span class="ms-ach-year">${a.year || '2026'}</span>
           </div>
-          <div class="ach-metric" data-target="${a.metric}">${a.displayZero}</div>
-          <h3 class="ach-title">${a.title}</h3>
-          <p class="ach-detail">${a.detail}</p>
+          <h3 class="ms-ach-title">${a.eventName || a.title}</h3>
+          <p class="ms-ach-detail">${a.detail}</p>
         </div>
       </article>
     `
@@ -191,22 +197,19 @@ export function renderHomeMarkup(showIntro) {
         </div>
       </section>
 
-      <!-- 4. ACHIEVEMENTS (Orange energy line + 00 counters) -->
-      <section id="achievements-preview-section" class="section-block section-graphite">
-        <div class="container">
-          <div class="section-head-row">
+      <!-- 4. ACHIEVEMENTS (Motorsport Engineering Card Grid Preview) -->
+      <section id="achievements-preview-section" class="ms-section ms-section-alt">
+        <div class="ms-container">
+          <div class="ms-section-head">
             <div>
-              <span class="section-eyebrow">04 // ACHIEVEMENTS</span>
-              <h2 class="section-heading">Built, tested, proven.</h2>
+              <span class="ms-eyebrow">04 // ACHIEVEMENTS</span>
+              <h2 class="ms-heading">Built, tested, proven.</h2>
             </div>
-            <a href="#/achievements" data-route="achievements" class="text-link clickable">All achievements →</a>
+            <a href="#/achievements" data-route="achievements" class="ms-btn-secondary clickable">
+              All achievements
+            </a>
           </div>
-          <div class="ach-timeline" id="ach-timeline">
-            <div class="ach-line-track" aria-hidden="true">
-              <div class="ach-line-fill" id="ach-line-fill"></div>
-            </div>
-            <div class="ach-grid">${achievementCards}</div>
-          </div>
+          <div class="ms-ach-grid">${achievementCards}</div>
         </div>
       </section>
 
@@ -267,6 +270,81 @@ export function renderHomeMarkup(showIntro) {
           <a href="#/events" data-route="events" class="btn-primary clickable" id="view-all-events-btn">
             View all events
           </a>
+        </div>
+      </section>
+
+      <!-- 6. UPCOMING EVENTS (Right after Drone Landing Section) -->
+      <section id="upcoming-events-section" class="upcoming-events-section">
+        <div class="container">
+          <div class="upcoming-events-header">
+            <div>
+              <span class="section-eyebrow eyebrow-cyan">06 // UPCOMING EVENTS</span>
+              <h2 class="section-heading">${eventsData.upcomingHeading}</h2>
+              <p class="section-sub">${eventsData.upcomingSubheading}</p>
+            </div>
+            <button
+              type="button"
+              id="upcoming-calendar-btn"
+              class="upcoming-calendar-trigger clickable"
+              aria-label="Open upcoming events calendar"
+            >
+              <svg class="upcoming-cal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="3" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+                <circle cx="12" cy="15.5" r="1.5" fill="currentColor" stroke="none" />
+              </svg>
+              <span>Event Calendar</span>
+            </button>
+          </div>
+
+          ${(() => {
+      const featured =
+        eventsData.events.find((ev) => ev.featuredOnHome) || eventsData.events[0];
+      if (!featured) return '';
+      return `
+              <article class="upcoming-featured-card" id="upcoming-featured-card">
+                <div class="upcoming-featured-media">
+                  <img
+                    src="${featured.image}"
+                    alt="${featured.title}"
+                    class="upcoming-featured-img"
+                    loading="lazy"
+                  />
+                  <div class="upcoming-featured-badges">
+                    <span class="event-cat-badge">${featured.category}</span>
+                    ${featured.isSample ? '<span class="sample-badge">SAMPLE</span>' : ''}
+                  </div>
+                </div>
+                <div class="upcoming-featured-body">
+                  <div>
+                    <div class="upcoming-meta-strip">
+                      <span class="upcoming-meta-date">${featured.displayDate}</span>
+                      <span>${featured.time}</span>
+                      <span>${featured.venue}</span>
+                    </div>
+                    <h3 class="upcoming-card-title">${featured.title}</h3>
+                    <p class="upcoming-card-summary">${featured.summary}</p>
+                  </div>
+                  <div class="upcoming-card-actions">
+                    <button type="button" id="upcoming-card-cal-btn" class="btn-outline clickable">
+                      View Event Dates
+                    </button>
+                    <a href="#/events" data-route="events" class="btn-primary clickable" id="upcoming-view-all-btn">
+                      View All Events
+                    </a>
+                  </div>
+                </div>
+              </article>
+            `;
+    })()}
+
+          <div class="upcoming-footer-cta">
+            <a href="#/events" data-route="events" class="text-link clickable" data-route-link="events">
+              Explore full continuous events schedule →
+            </a>
+          </div>
         </div>
       </section>
     </div>
@@ -366,34 +444,20 @@ export function initHomePage(assets, globalUI, lenis, onNavigate, showIntro) {
   // 3. Team: 4/2/1 3D flip cards
   initTeamFlipInteractions();
 
-  // 4. Achievements: orange energy line + alternating cards + counters
-  const achLineFill = document.getElementById('ach-line-fill');
-  const achCards = gsap.utils.toArray('.ach-card');
-  if (!prefersReduced) {
-    if (achLineFill) {
-      const lineTw = gsap.to(achLineFill, {
-        scaleY: 1,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '#ach-timeline',
-          start: 'top 75%',
-          end: 'bottom 70%',
-          scrub: true
-        }
-      });
-      cleanups.push(() => lineTw.scrollTrigger?.kill());
-    }
-    achCards.forEach((card) => {
-      const fromX = card.classList.contains('is-left') ? -32 : 32;
-      gsap.set(card, { opacity: 0, x: fromX });
+  // 4. Achievements: clean subtle stagger reveal on scroll
+  const msAchCards = gsap.utils.toArray('#achievements-preview-section .ms-ach-card');
+  if (!prefersReduced && msAchCards.length) {
+    msAchCards.forEach((card, idx) => {
+      gsap.set(card, { opacity: 0, y: 24 });
       const tw = gsap.to(card, {
         opacity: 1,
-        x: 0,
-        duration: 0.7,
+        y: 0,
+        duration: 0.6,
+        delay: (idx % 2) * 0.08,
         ease: 'power3.out',
         scrollTrigger: {
           trigger: card,
-          start: 'top 82%',
+          start: 'top 86%',
           toggleActions: 'play none none reverse'
         }
       });
@@ -437,10 +501,14 @@ export function initHomePage(assets, globalUI, lenis, onNavigate, showIntro) {
       gsap.set([flStatus, flViewBtn], { opacity: 0, y: 14 });
 
       // First event card visible as soon as "Flight log" appears; cards 2 & 3 slide in as drone passes
-      gsap.set(flCards[0], { opacity: 1, x: 0 });
+      gsap.set(flCards[0], { opacity: 1, x: 0, y: 0 });
       flCards.slice(1).forEach((card) => {
-        const fromX = card.classList.contains('is-left') ? -42 : 42;
-        gsap.set(card, { opacity: 0, x: fromX });
+        if (isPhone) {
+          gsap.set(card, { opacity: 0, x: 0, y: 24 });
+        } else {
+          const fromX = card.classList.contains('is-left') ? -42 : 42;
+          gsap.set(card, { opacity: 0, x: fromX });
+        }
       });
 
       // Position drone visibly at start of S-curve immediately
@@ -546,7 +614,7 @@ export function initHomePage(assets, globalUI, lenis, onNavigate, showIntro) {
       flCards.slice(1).forEach((card, i) => {
         droneTl.to(
           card,
-          { opacity: 1, x: 0, duration: 0.1, ease: 'power3.out' },
+          { opacity: 1, x: 0, y: 0, duration: 0.1, ease: 'power3.out' },
           cardStarts[i]
         );
       });
@@ -606,6 +674,34 @@ export function initHomePage(assets, globalUI, lenis, onNavigate, showIntro) {
       cleanups.push(() => window.removeEventListener('resize', onRefresh));
       cleanups.push(() => droneTl.scrollTrigger?.kill());
     }
+  }
+
+  // 6. Animated Spiral Calendar (reveals right after RC car intro, top-right anchor) + Upcoming Events section
+  const spiralCal = mountSpiralCalendar({ mode: 'home', onNavigate });
+  cleanups.push(() => spiralCal.destroy());
+
+  document.getElementById('upcoming-calendar-btn')?.addEventListener('click', () => {
+    spiralCal.openCalendar();
+  });
+  document.getElementById('upcoming-card-cal-btn')?.addEventListener('click', () => {
+    spiralCal.openCalendar();
+  });
+
+  const upcomingCard = document.getElementById('upcoming-featured-card');
+  if (upcomingCard && !prefersReduced) {
+    gsap.set(upcomingCard, { opacity: 0, y: 28 });
+    const upTw = gsap.to(upcomingCard, {
+      opacity: 1,
+      y: 0,
+      duration: 0.75,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: '#upcoming-events-section',
+        start: 'top 78%',
+        toggleActions: 'play none none reverse'
+      }
+    });
+    cleanups.push(() => upTw.scrollTrigger?.kill());
   }
 
   return () => {

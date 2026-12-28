@@ -1,0 +1,353 @@
+/* ==========================================================================
+   NEXUS INDUSTRIAL ROBOTICS DESIGN SYSTEM
+   Palette ONLY:
+     Black:          #0B0B0B
+     Off-white:      #F2F1EE
+     Grey (light):   #6B6B68
+     Grey (dark):    #A3A29E
+     Orange accent:  #F2611A (buttons & active states ONLY)
+   Straight edges, 12-column grid, 0-4px corners, hairline dividers.
+   No navy, cyan, gradients, glows, pill badges, or floating gears.
+   ========================================================================== */
+
+:root {
+  --ind-black: #0B0B0B;
+  --ind-offwhite: #F2F1EE;
+  --ind-grey-light: #6B6B68;
+  --ind-grey-dark: #A3A29E;
+  --ind-orange: #F2611A;
+  --ind-rule-dark: rgba(242, 241, 238, 0.16);
+  --ind-rule-light: rgba(11, 11, 11, 0.16);
+}
+
+/* Remove floating gear cursor; restore native precision cursor */
+#gear-cursor {
+  display: none !important;
+}
+
+body.custom-cursor-active,
+body.custom-cursor-active * {
+  cursor: auto !important;
+}
+
+body.custom-cursor-active a,
+body.custom-cursor-active button,
+body.custom-cursor-active .clickable {
+  cursor: pointer !important;
+}
+
+/* Flat solid section bands — straight horizontal edges, no gradients */
+.ind-band-dark {
+  background: var(--ind-black);
+  color: var(--ind-offwhite);
+  border-bottom: 1px solid var(--ind-rule-dark);
+}
+
+.ind-band-light {
+  background: var(--ind-offwhite);
+  color: var(--ind-black);
+  border-bottom: 1px solid var(--ind-rule-light);
+}
+
+.ind-container {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+@media (max-width: 767px) {
+  .ind-container {
+    padding: 0 20px;
+  }
+}
+
+.ind-grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 24px;
+}
+
+@media (max-width: 900px) {
+  .ind-grid-12 {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}
+
+/* Typography: left-aligned, large & tight headings, plain readable body */
+.ind-h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5.2vw, 4.75rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-align: left;
+  color: inherit;
+}
+
+.ind-h2 {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.8vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+  text-align: left;
+  color: inherit;
+}
+
+.ind-h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-align: left;
+  color: inherit;
+}
+
+.ind-body {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.65;
+  text-align: left;
+  max-width: 560px;
+}
+
+.ind-band-dark .ind-body {
+  color: var(--ind-grey-dark);
+}
+
+.ind-band-light .ind-body {
+  color: var(--ind-grey-light);
+}
+
+.ind-caption {
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 10px;
+  text-align: left;
+}
+
+.ind-band-dark .ind-caption {
+  color: var(--ind-grey-dark);
+}
+
+.ind-band-light .ind-caption {
+  color: var(--ind-grey-light);
+}
+
+/* Primary action button (square / 4px corners, flat #F2611A, zero glow) */
+.ind-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 28px;
+  border-radius: 4px;
+  background: var(--ind-orange);
+  border: 1px solid var(--ind-orange);
+  color: var(--ind-black);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+
+.ind-btn-primary:hover,
+.ind-btn-primary:focus-visible {
+  opacity: 0.88;
+  outline: 2px solid var(--ind-offwhite);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   SECTION 1: LARGE REAL ROBOT VISUAL + SHORT HEADLINE + ONE BUTTON (#0B0B0B)
+   ========================================================================== */
+.ind-hero {
+  padding: 120px 0 96px;
+  scroll-margin-top: 72px;
+}
+
+.ind-hero-top {
+  align-items: end;
+  padding-bottom: 48px;
+  border-bottom: 1px solid var(--ind-rule-dark);
+  margin-bottom: 48px;
+}
+
+.ind-hero-title-col {
+  grid-column: span 8;
+}
+
+.ind-hero-cta-col {
+  grid-column: span 4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+@media (max-width: 900px) {
+  .ind-hero {
+    padding: 96px 0 64px;
+  }
+  .ind-hero-title-col,
+  .ind-hero-cta-col {
+    grid-column: span 1;
+  }
+}
+
+.ind-hero-media-frame {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 70vh;
+  background: var(--ind-black);
+  border: 1px solid var(--ind-rule-dark);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.ind-hero-media-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ==========================================================================
+   SECTION 2: ABOUT — BIG PHOTO BESIDE SHORT TEXT (#F2F1EE)
+   ========================================================================== */
+.ind-about {
+  padding: 120px 0;
+  scroll-margin-top: 72px;
+}
+
+.ind-about-grid {
+  align-items: center;
+}
+
+.ind-about-media-col {
+  grid-column: span 7;
+}
+
+.ind-about-text-col {
+  grid-column: span 5;
+  padding-left: 24px;
+}
+
+@media (max-width: 900px) {
+  .ind-about {
+    padding: 72px 0;
+  }
+  .ind-about-media-col,
+  .ind-about-text-col {
+    grid-column: span 1;
+    padding-left: 0;
+  }
+}
+
+.ind-about-photo-frame {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--ind-rule-light);
+  background: var(--ind-black);
+}
+
+.ind-about-photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+}
+
+.ind-about-text-col .ind-h2 {
+  margin-bottom: 24px;
+}
+
+.ind-about-text-col .ind-body + .ind-body {
+  margin-top: 16px;
+}
+
+.ind-placeholder-note {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ind-rule-light);
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ind-grey-light);
+}
+
+/* ==========================================================================
+   SECTION 3: HOW WE BUILD — 01 DESIGN, 02 BUILD, 03 TEST (#0B0B0B)
+   ========================================================================== */
+.ind-process {
+  padding: 120px 0;
+  scroll-margin-top: 72px;
+}
+
+.ind-process-head {
+  padding-bottom: 40px;
+  border-bottom: 1px solid var(--ind-rule-dark);
+  margin-bottom: 48px;
+}
+
+.ind-process-col {
+  grid-column: span 4;
+  display: flex;
+  flex-direction: column;
+  padding-top: 24px;
+  border-top: 1px solid var(--ind-rule-dark);
+}
+
+@media (max-width: 900px) {
+  .ind-process {
+    padding: 72px 0;
+  }
+  .ind-process-col {
+    grid-column: span 1;
+  }
+}
+
+.ind-process-num {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ind-grey-dark);
+  margin-bottom: 12px;
+  letter-spacing: 0.04em;
+}
+
+.ind-process-photo {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--ind-rule-dark);
+  background: var(--ind-black);
+  margin-bottom: 20px;
+}
+
+.ind-process-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ind-process-photo.is-contain img {
+  object-fit: contain;
+  padding: 18px;
+}
+
+.ind-process-col .ind-h3 {
+  margin-bottom: 10px;
+}
+
+.ind-process-col .ind-body {
+  font-size: 15px;
+}

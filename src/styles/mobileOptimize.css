@@ -1,0 +1,356 @@
+/* ==========================================================================
+   MOBILE OPTIMIZATION & FIXED UTILITY CONTROLS
+   Fixes unstyled utility buttons, optimizes phone spacing, touch targets,
+   mobile menu fit, flight log overlap, calendar dock & footer clearance.
+   ========================================================================== */
+
+html,
+body {
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 1. Sound Toggle & Back-to-Top Fixed Utility Buttons (Previously Unstyled) */
+.sound-toggle-btn,
+.back-to-top-btn {
+  position: fixed;
+  z-index: 440;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 7px 13px;
+  border-radius: 9999px;
+  background: rgba(13, 18, 32, 0.88);
+  border: 1px solid rgba(201, 206, 214, 0.28);
+  color: var(--ink-light);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: border-color 0.2s ease, color 0.2s ease, opacity 0.25s ease, transform 0.25s ease;
+}
+
+.sound-toggle-btn {
+  bottom: 18px;
+  left: 18px;
+}
+
+.sound-toggle-btn .sound-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted-dark);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sound-toggle-btn.is-on .sound-dot {
+  background: var(--orange);
+  box-shadow: 0 0 8px var(--orange);
+}
+
+.sound-toggle-btn:hover,
+.sound-toggle-btn:focus-visible,
+.back-to-top-btn:hover,
+.back-to-top-btn:focus-visible {
+  border-color: var(--orange);
+  color: var(--orange);
+  outline: none;
+}
+
+.back-to-top-btn {
+  bottom: 18px;
+  right: 18px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+}
+
+.back-to-top-btn.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+/* 2. Mobile Phone Optimizations (<= 767px) */
+@media (max-width: 767px) {
+  /* Bottom utility buttons stay compact & well clear of top navbar */
+  .sound-toggle-btn {
+    bottom: 12px;
+    left: 12px;
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 10px;
+  }
+
+  .back-to-top-btn {
+    bottom: 12px;
+    right: 12px;
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 10px;
+  }
+
+  /* Compact mobile navbar centered cleanly */
+  .navbar-shell {
+    top: 10px;
+    width: min(310px, calc(100vw - 24px));
+  }
+
+  .lipo-mobile-trigger {
+    min-height: 44px;
+  }
+
+  /* Mobile Full-Screen Menu: fit all 6 items comfortably on shorter phones */
+  .mobile-menu {
+    padding: 72px 18px 28px;
+    overflow-y: auto;
+  }
+
+  .mobile-menu-close {
+    top: 14px;
+    right: 14px;
+    min-height: 40px;
+    padding: 8px 14px;
+  }
+
+  .mobile-menu-list {
+    gap: 10px;
+  }
+
+  .mobile-menu-link {
+    padding: 15px 18px;
+    font-size: 1.3rem;
+    min-height: 52px;
+  }
+
+  /* Comfortable touch targets across interactive controls */
+  .btn-primary,
+  .btn-outline,
+  .upcoming-calendar-trigger,
+  .ms-btn-primary,
+  .ms-btn-secondary {
+    min-height: 44px;
+  }
+
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .footer-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+  }
+
+  /* Tighter, cleaner section rhythm on phones */
+  .section-block {
+    padding: 64px 16px;
+    scroll-margin-top: 72px;
+  }
+
+  #about-section {
+    padding-top: 84px;
+  }
+
+  .section-offwhite {
+    padding-top: 52px;
+    padding-bottom: 52px;
+  }
+
+  .section-curve {
+    height: 36px;
+  }
+
+  .section-head-row {
+    margin-bottom: 24px;
+    gap: 14px;
+  }
+
+  .section-heading {
+    margin-bottom: 16px;
+  }
+
+  .section-sub {
+    font-size: 15px;
+    margin-bottom: 16px;
+  }
+
+  /* Intro stage mobile polish */
+  .skip-intro-btn {
+    top: 14px;
+    right: 14px;
+    min-height: 36px;
+    padding: 8px 12px;
+  }
+
+  .tx-rig {
+    width: 62vw;
+    margin-right: -31vw;
+    bottom: 8vh;
+  }
+
+  /* Faculty & Team mobile card polish */
+  .faculty-grid {
+    gap: 18px;
+    margin-top: 20px;
+  }
+
+  .team-flip-grid {
+    gap: 18px;
+    margin-top: 20px;
+  }
+
+  /* Achievements mobile layout */
+  .ach-line-track {
+    left: 8px;
+  }
+
+  .ach-grid {
+    padding-left: 22px;
+    gap: 20px;
+  }
+
+  .ach-card-body {
+    padding: 18px;
+  }
+
+  .ms-ach-card {
+    padding: 16px;
+  }
+
+  /* Flight log mobile layout: prevent drone from covering card copy */
+  .flight-log-section {
+    padding: 64px 16px 72px;
+    scroll-margin-top: 72px;
+  }
+
+  .flight-cards-layer {
+    padding-top: 132px;
+    padding-bottom: 185px;
+    gap: 20px;
+  }
+
+  .fl-drone {
+    width: 38vw;
+    max-width: 156px;
+  }
+
+  .flight-card-body {
+    padding: 16px;
+  }
+
+  /* Upcoming Events & Subpages mobile */
+  .upcoming-events-section {
+    padding: 64px 16px 72px;
+  }
+
+  .upcoming-featured-body {
+    padding: 20px 18px;
+    gap: 16px;
+  }
+
+  .subpage-hero,
+  .events-page-hero {
+    padding: 88px 16px 64px;
+  }
+
+  .subpage-sub {
+    font-size: 15px;
+    margin-bottom: 28px;
+  }
+
+  .contact-form {
+    border-radius: 20px;
+    padding: 20px;
+  }
+
+  /* Spiral Calendar Dock mobile positioning (hugging corner cleanly) */
+  .spiral-cal-dock {
+    top: 64px;
+    right: 12px;
+    width: 148px;
+  }
+
+  .spiral-cal-dock.is-expanded {
+    right: 26px;
+  }
+
+  /* Calendar Modal on narrow phones */
+  .cal-modal {
+    padding: 12px;
+  }
+
+  .cal-modal-panel {
+    padding: 18px 14px;
+    border-radius: 16px;
+  }
+
+  .cal-modal-head {
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .cal-modal-close {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .cal-modal-close,
+  .cal-nav-btn {
+    min-height: 38px;
+    padding: 6px 12px;
+  }
+
+  .cal-days-grid {
+    gap: 4px;
+  }
+
+  .cal-day-btn {
+    font-size: 12px;
+    border-radius: 8px;
+  }
+
+  /* Footer mobile polish with bottom clearance for fixed sound/top pills */
+  .site-footer {
+    padding: 64px 16px 76px;
+  }
+
+  .footer-main {
+    gap: 24px;
+    padding-bottom: 36px;
+  }
+
+  .footer-drone-col {
+    justify-content: center;
+  }
+
+  .footer-drone {
+    width: min(210px, 58vw);
+  }
+
+  .footer-grid {
+    gap: 24px;
+    padding: 32px 0;
+  }
+}
+
+/* Extra-narrow phones (<= 360px) */
+@media (max-width: 360px) {
+  .navbar-shell {
+    width: calc(100vw - 16px);
+  }
+  .section-heading {
+    font-size: 1.75rem;
+  }
+  .subpage-title {
+    font-size: 2rem;
+  }
+}

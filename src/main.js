@@ -1,8 +1,12 @@
 import './styles/main.css';
+import './styles/eventsAddon.css';
+import './styles/industrial.css';
+import './styles/mobileOptimize.css';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { initGlobalUI } from './ui/globalUI.js';
+import { initFooterDebris } from './ui/footerDebris.js';
 import { renderHomeMarkup, initHomePage } from './pages/homePage.js';
 import { renderSubPageMarkup, initSubPage } from './pages/subPages.js';
 
@@ -102,9 +106,9 @@ async function bootstrap() {
   const lenis = prefersReduced
     ? null
     : new Lenis({
-        lerp: 0.08,
-        smoothWheel: true
-      });
+      lerp: 0.08,
+      smoothWheel: true
+    });
 
   if (lenis) {
     lenis.scrollTo(0, { immediate: true });
@@ -118,11 +122,25 @@ async function bootstrap() {
   let currentCleanup = null;
   let currentRoute = null;
 
-  const globalUI = initGlobalUI(lenis, (targetRoute) => {
-    if (targetRoute === currentRoute) return;
+  function scrollToSelector(selector) {
+    const target = document.querySelector(selector);
+    if (!target) return;
+    if (lenis) {
+      lenis.resize();
+      lenis.scrollTo(target, { duration: 1.15, offset: -64 });
+    } else {
+      target.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+    }
+  }
+
+  const globalUI = initGlobalUI(lenis, (targetRoute, scrollTarget = null) => {
+    if (targetRoute === currentRoute) {
+      if (scrollTarget) scrollToSelector(scrollTarget);
+      return;
+    }
     if (targetRoute === 'home') {
       history.pushState(null, '', window.location.pathname + window.location.search);
-      mountRoute('home', false, false);
+      mountRoute('home', false, false, scrollTarget);
     } else {
       window.location.hash = `#/${targetRoute}`;
     }
@@ -136,7 +154,8 @@ async function bootstrap() {
     mountRoute('home', false, !prefersReduced);
   });
 
-  // Footer orange top line & gentle hovering drone
+  // Footer orange top line, floating mechanical/electronic debris & gentle hovering drone
+  initFooterDebris(lenis);
   const footerLine = document.getElementById('footer-top-line');
   const footerDrone = document.getElementById('footer-drone');
   if (!prefersReduced) {
@@ -165,7 +184,7 @@ async function bootstrap() {
     gsap.set(footerLine, { scaleX: 1 });
   }
 
-  function mountRoute(route, isInitial = false, playIntro = false) {
+  function mountRoute(route, isInitial = false, playIntro = false, scrollTarget = null) {
     currentRoute = route;
     globalUI.setActiveRoute(route);
 
@@ -207,6 +226,7 @@ async function bootstrap() {
       }
 
       ScrollTrigger.refresh();
+      if (lenis) lenis.resize();
       if (isInitial) {
         window.scrollTo(0, 0);
         if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
@@ -215,6 +235,10 @@ async function bootstrap() {
 
       if (!prefersReduced && !isInitial) {
         gsap.fromTo(viewport, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' });
+      }
+
+      if (scrollTarget) {
+        setTimeout(() => scrollToSelector(scrollTarget), 60);
       }
     };
 

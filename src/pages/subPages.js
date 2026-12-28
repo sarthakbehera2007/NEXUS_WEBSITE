@@ -1,8 +1,11 @@
 import gsap from 'gsap';
 import { Flip } from 'gsap/Flip';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { nexusData } from '../data/data.js';
+import { eventsData } from '../data/eventsData.js';
+import { mountSpiralCalendar } from '../ui/spiralCalendar.js';
 
-gsap.registerPlugin(Flip);
+gsap.registerPlugin(Flip, ScrollTrigger);
 
 /**
  * Shared 4:5 portrait 3D flip cards (4 desktop / 2 tablet / 1 phone).
@@ -85,17 +88,22 @@ export function initTeamFlipInteractions() {
 
 export function renderSubPageMarkup(route) {
   if (route === 'events') {
-    const cards = nexusData.events
+    const cards = eventsData.events
       .map(
-        (ev) => `
-        <article class="sub-card event-grid-card">
-          <div class="sub-card-media">
-            <img src="${ev.photo}" alt="${ev.title}" loading="lazy" />
-            ${ev.isSample ? '<span class="sample-badge">SAMPLE</span>' : ''}
+        (ev, idx) => `
+        <article class="events-feed-card" data-event-idx="${idx}">
+          <div class="events-feed-media">
+            <img src="${ev.image}" alt="${ev.title}" loading="lazy" />
+            <span class="event-cat-badge">${ev.category}</span>
           </div>
-          <div class="sub-card-body">
-            <span class="event-date">${ev.date}</span>
-            <h3>${ev.title}</h3>
+          <div class="events-feed-body">
+            <div class="events-feed-meta">
+              <span>${ev.displayDate}</span>
+              <span>${ev.time}</span>
+              <span class="events-feed-venue">${ev.venue}</span>
+              ${ev.isSample ? '<span class="sample-badge">SAMPLE</span>' : ''}
+            </div>
+            <h2 class="events-feed-title">${ev.title}</h2>
             <p class="muted-copy">${ev.summary}</p>
           </div>
         </article>
@@ -104,13 +112,16 @@ export function renderSubPageMarkup(route) {
       .join('');
 
     return `
-      <section class="subpage-hero section-black">
-        <div class="container">
-          <a href="#/home" data-route="home" class="btn-outline back-btn clickable">← Back to Flight log</a>
-          <span class="section-eyebrow">EVENTS // FLIGHT LOG</span>
-          <h1 class="subpage-title">All events concluded.</h1>
-          <p class="subpage-sub">Complete archive of workshops, builds, races, and flight tests.</p>
-          <div class="sub-grid">${cards}</div>
+      <section class="events-page-hero">
+        <div class="events-page-shell">
+          <a href="#/home" data-route="home" class="btn-outline back-btn clickable">← Back to Home</a>
+          <span class="section-eyebrow eyebrow-cyan">EVENTS // COMPLETE SCHEDULE</span>
+          <h1 class="subpage-title">All NEXUS Events</h1>
+          <p class="subpage-sub">
+            Technology, Cultural, and Robotics sessions in one continuous vertical feed. Edit
+            <code>src/data/eventsData.js</code> to update or add events anytime.
+          </p>
+          <div class="events-feed-list" id="events-feed-list">${cards}</div>
         </div>
       </section>
     `;
@@ -133,18 +144,22 @@ export function renderSubPageMarkup(route) {
     const items = nexusData.achievements
       .map(
         (a, i) => `
-        <article class="ach-page-card">
-          <div class="ach-media-wrap">
-            <img src="${a.image}" alt="${a.title}" class="ach-media-img" loading="lazy" />
-            ${a.isSample ? '<span class="sample-badge">SAMPLE</span>' : ''}
+        <article class="ms-ach-card">
+          <div class="ms-ach-media">
+            <img
+              src="${a.image}"
+              alt="${a.team ? `${a.team} — ${a.eventName || a.title} (${a.venue}, ${a.year})` : a.title}"
+              class="ms-ach-img ${!a.isSample ? 'is-real-photo' : ''}"
+              loading="lazy"
+            />
           </div>
-          <div class="ach-card-body">
-            <div class="ach-card-head">
-              <span class="ach-index">0${i + 1}</span>
+          <div class="ms-ach-body">
+            <div class="ms-ach-meta-row">
+              <span class="ms-ach-position">${a.position || `0${i + 1}`}</span>
+              <span class="ms-ach-year">${a.year || '2026'}</span>
             </div>
-            <div class="ach-metric">${a.displayZero}</div>
-            <h3>${a.title}</h3>
-            <p class="muted-copy">${a.detail}</p>
+            <h3 class="ms-ach-title">${a.eventName || a.title}</h3>
+            <p class="ms-ach-detail">${a.detail}</p>
           </div>
         </article>
       `
@@ -152,12 +167,12 @@ export function renderSubPageMarkup(route) {
       .join('');
 
     return `
-      <section class="subpage-hero section-black">
-        <div class="container">
-          <span class="section-eyebrow">ACHIEVEMENTS // MILESTONES</span>
-          <h1 class="subpage-title">Built, tested, proven.</h1>
-          <p class="subpage-sub">Verified competition records and build metrics.</p>
-          <div class="ach-page-grid">${items}</div>
+      <section class="ms-section ms-subpage-top">
+        <div class="ms-container">
+          <span class="ms-eyebrow">ACHIEVEMENTS // MILESTONES</span>
+          <h1 class="ms-heading">Built, tested, proven.</h1>
+          <p class="ms-subcopy">Verified competition records and engineering milestones.</p>
+          <div class="ms-ach-grid">${items}</div>
         </div>
       </section>
     `;
@@ -232,6 +247,34 @@ export function initSubPage(route) {
       window.location.hash = `#/${el.dataset.route}`;
     });
   });
+
+  if (route === 'events') {
+    const spiralCal = mountSpiralCalendar({ mode: 'events' });
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const feedCards = gsap.utils.toArray('.events-feed-card');
+    const stCleanups = [];
+    if (!prefersReduced && feedCards.length) {
+      feedCards.forEach((card) => {
+        gsap.set(card, { opacity: 0, y: 22 });
+        const tw = gsap.to(card, {
+          opacity: 1,
+          y: 0,
+          duration: 0.6,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: card,
+            start: 'top 88%',
+            toggleActions: 'play none none reverse'
+          }
+        });
+        stCleanups.push(() => tw.scrollTrigger?.kill());
+      });
+    }
+    return () => {
+      stCleanups.forEach((fn) => fn());
+      spiralCal.destroy();
+    };
+  }
 
   if (route === 'team') {
     initTeamFlipInteractions();

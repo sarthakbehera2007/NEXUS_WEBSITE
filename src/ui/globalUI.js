@@ -52,34 +52,36 @@ export function initGlobalUI(lenis, onNavigate) {
     const li = document.createElement('li');
     li.className = 'lipo-cell-slot';
     const a = document.createElement('a');
-    a.href = `#/${cell.route}`;
+    a.href = cell.scrollTo ? cell.scrollTo : `#/${cell.route}`;
     a.dataset.route = cell.route;
+    if (cell.scrollTo) a.dataset.scrollTo = cell.scrollTo;
     a.className = 'lipo-cell-link clickable';
     a.innerHTML = `<span class="lipo-cell-spark" aria-hidden="true"></span><span class="lipo-cell-text">${cell.label}</span>`;
     a.addEventListener('click', (e) => {
       e.preventDefault();
-      onNavigate(cell.route);
+      onNavigate(cell.route, cell.scrollTo || null);
     });
     li.appendChild(a);
     cellsContainer.appendChild(li);
-    cellLinks.push({ route: cell.route, el: a });
+    cellLinks.push({ id: cell.id, route: cell.route, scrollTo: cell.scrollTo || null, el: a });
 
     const mLi = document.createElement('li');
     mLi.className = 'mobile-menu-item';
     mLi.style.setProperty('--cell-delay', `${idx * 75}ms`);
     const mA = document.createElement('a');
-    mA.href = `#/${cell.route}`;
+    mA.href = cell.scrollTo ? cell.scrollTo : `#/${cell.route}`;
     mA.dataset.route = cell.route;
+    if (cell.scrollTo) mA.dataset.scrollTo = cell.scrollTo;
     mA.className = 'mobile-menu-link';
     mA.innerHTML = `<span class="mobile-cell-fill" aria-hidden="true"></span><span class="mobile-cell-label">${cell.label}</span>`;
     mA.addEventListener('click', (e) => {
       e.preventDefault();
       closeMobileMenu();
-      onNavigate(cell.route);
+      onNavigate(cell.route, cell.scrollTo || null);
     });
     mLi.appendChild(mA);
     mobileMenuList.appendChild(mLi);
-    mobileLinks.push({ route: cell.route, el: mA });
+    mobileLinks.push({ id: cell.id, route: cell.route, scrollTo: cell.scrollTo || null, el: mA });
   });
 
   function openMobileMenu() {
@@ -110,12 +112,12 @@ export function initGlobalUI(lenis, onNavigate) {
     nexusData.navCells.forEach((cell) => {
       const li = document.createElement('li');
       const a = document.createElement('a');
-      a.href = `#/${cell.route}`;
+      a.href = cell.scrollTo ? cell.scrollTo : `#/${cell.route}`;
       a.className = 'clickable';
       a.textContent = cell.label;
       a.addEventListener('click', (e) => {
         e.preventDefault();
-        onNavigate(cell.route);
+        onNavigate(cell.route, cell.scrollTo || null);
       });
       li.appendChild(a);
       footerQuick.appendChild(li);
@@ -312,9 +314,10 @@ export function initGlobalUI(lenis, onNavigate) {
       navbarShell.classList.toggle('is-visible', visible);
       if (visible) navbarShell.classList.remove('is-hidden-nav');
     },
-    setActiveRoute(route) {
-      cellLinks.forEach((c) => c.el.classList.toggle('is-active', c.route === route));
-      mobileLinks.forEach((m) => m.el.classList.toggle('is-active', m.route === route));
+    setActiveRoute(route, activeId = null) {
+      const targetId = activeId || route;
+      cellLinks.forEach((c) => c.el.classList.toggle('is-active', c.id === targetId));
+      mobileLinks.forEach((m) => m.el.classList.toggle('is-active', m.id === targetId));
     },
     refreshCharge: updateBatteryOnScroll
   };
