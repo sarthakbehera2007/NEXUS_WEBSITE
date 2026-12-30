@@ -82,6 +82,8 @@ async function bootstrap() {
     for (let i = 1; i <= 96; i += step) {
       assemblyUrls.push(`./frames/assembly/frame_${String(i).padStart(3, '0')}.webp`);
     }
+    // Include the exact final assembly frame on phones for the launch handoff.
+    if (step === 2) assemblyUrls.push('./frames/assembly/frame_096.webp');
     const allLoaded = await preloadAll(
       [...assemblyUrls, './assets/transmitter.webp', './assets/car-drive.png'],
       (ratio) => {
