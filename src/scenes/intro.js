@@ -11,7 +11,7 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
  * 0-35%:   Assembly (assembly.mp4 frames 1->96 exploded -> assembled, one label at a time)
  * 35-55%:  Car moves left & shrinks to 50% width; transmitter rises on right (BINDING... -> BOUND)
  * 55-75%:  Transmitter fades out; car swaps seamlessly to full-screen unclipped car-drive.png,
- *          headlights glow + 2px shake -> squat -> launch lower-left past -10% edge -> hide
+ *          studio light -> slow camera push -> preload -> launch lower-left -> NEXUS reveal
  * 75-92%:  NEXUS logo wipes in, NEXUS letters rise, "Assemble. Activate. Launch." (navbar drops in)
  * 92-100%: Hold NEXUS reveal cleanly into About
  */
@@ -24,11 +24,10 @@ export function initIntro({ assemblyFrames }, globalUI, lenis) {
 
   const driveLayer = document.getElementById('drive-layer');
   const driveActor = document.getElementById('drive-car-actor');
-  const driveCarImg = document.getElementById('drive-car-img');
-  const driveReflection = document.getElementById('drive-reflection');
-  const driveBlurNode = document.getElementById('drive-blur-node');
-  const headlightL = document.getElementById('drive-headlight-l');
-  const headlightR = document.getElementById('drive-headlight-r');
+  const driveStudio = document.getElementById('drive-studio');
+  const floorLight = document.getElementById('drive-floor-light');
+  const contactShadow = document.getElementById('drive-contact-shadow');
+  const afterimage = document.getElementById('drive-afterimage');
   const driveTrails = document.getElementById('drive-trails');
   const trail1 = document.getElementById('drive-trail-1');
   const trail2 = document.getElementById('drive-trail-2');
@@ -79,6 +78,7 @@ export function initIntro({ assemblyFrames }, globalUI, lenis) {
   });
 
   let lastDrawKey = '';
+  let lastDrawImage = null;
 
   function resizeCanvas() {
     const w = carBox.offsetWidth;
@@ -86,31 +86,36 @@ export function initIntro({ assemblyFrames }, globalUI, lenis) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.max(1, Math.round(w * dpr));
     canvas.height = Math.max(1, Math.round(h * dpr));
+    const previousKey = lastDrawKey;
     lastDrawKey = '';
+    if (lastDrawImage) drawImageContained(lastDrawImage, previousKey);
   }
 
   function drawImageContained(img, key) {
     if (!img || key === lastDrawKey) return;
     lastDrawKey = key;
+    lastDrawImage = img;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const scale = Math.min(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight);
+    const width = img.naturalWidth * scale;
+    const height = img.naturalHeight * scale;
+    ctx.drawImage(img, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
   }
 
   window.addEventListener('resize', resizeCanvas);
   resizeCanvas();
 
-  if (skipBtn) {
-    skipBtn.addEventListener('click', () => {
-      const target = document.getElementById('main-content');
-      if (target && lenis) {
-        lenis.scrollTo(target, { duration: 1.0 });
-      } else if (target) {
-        target.scrollIntoView({ behavior: 'smooth' });
-      }
-    });
+  function skipIntro() {
+    const target = document.getElementById('main-content');
+    if (target && lenis) {
+      lenis.scrollTo(target, { duration: 1.0 });
+    } else if (target) {
+      target.scrollIntoView({ behavior: 'smooth' });
+    }
   }
+  skipBtn?.addEventListener('click', skipIntro);
 
   const mm = gsap.matchMedia();
 
@@ -184,19 +189,12 @@ export function initIntro({ assemblyFrames }, globalUI, lenis) {
           txOledMeta.textContent = isBound ? 'LINK LOCKED • 2.1MS' : `SYNC ${Math.round(bindP * 100)}%`;
         }
 
-        // 4. Directional motion blur + motor whine on drive
+        // 4. Motor whine during the launch; light trails are scrubbed by the timeline.
         if (p >= 0.635 && p < 0.72 && !driveWhined) {
           driveWhined = true;
           soundEngine.playMotorWhine();
         } else if (p < 0.60) {
           driveWhined = false;
-        }
-
-        if (driveBlurNode) {
-          const launchT = Math.min(1, Math.max(0, (p - 0.62) / 0.11));
-          const blurX = (launchT * launchT * 11).toFixed(2);
-          const blurY = (launchT * launchT * 3.5).toFixed(2);
-          driveBlurNode.setAttribute('stdDeviation', `${blurX} ${blurY}`);
         }
 
         // 5. Soft hit at NEXUS reveal
@@ -213,8 +211,9 @@ export function initIntro({ assemblyFrames }, globalUI, lenis) {
       }
 
       gsap.set(driveLayer, { opacity: 0 });
-      gsap.set([headlightL, headlightR], { opacity: 0 });
-      gsap.set(driveTrails, { opacity: 0 });
+      gsap.set([driveStudio, floorLight, contactShadow, afterimage, driveTrails], { opacity: 0 });
+      gsap.set(driveActor, { xPercent: 0, yPercent: 0, x: 0, y: 0, scale: 1 });
+      gsap.set(afterimage, { x: 0, y: 0 });
       gsap.set([trail1, trail2], { scaleX: 0 });
 
       const tl = gsap.timeline({
@@ -224,10 +223,7 @@ export function initIntro({ assemblyFrames }, globalUI, lenis) {
           end: isPhone ? '+=450%' : '+=700%',
           pin: true,
           scrub: 1,
-          anticipatePin: 1,
-          onUpdate: (self) => {
-            renderProgress(self.progress);
-          }
+          anticipatePin: 1
         }
       });
 
@@ -280,56 +276,53 @@ export function initIntro({ assemblyFrames }, globalUI, lenis) {
         0.55
       );
 
-      // Swap cleanly from assembly canvas to full-screen #drive-layer at 0.59 (no jump)
-      tl.set(driveLayer, { opacity: 1 }, 0.59);
-      tl.set(carBox, { opacity: 0 }, 0.59);
+      // Crossfade aligned 16:9 images on black, then light the studio behind the car.
+      tl.to(driveLayer, { opacity: 1, duration: 0.012, ease: 'none' }, 0.59);
+      tl.to(carBox, { opacity: 0, duration: 0.012, ease: 'none' }, 0.59);
+      tl.to(driveStudio, { opacity: 1, duration: 0.035, ease: 'power2.out' }, 0.602);
+      tl.to(floorLight, { opacity: 1, duration: 0.035, ease: 'power2.out' }, 0.602);
+      tl.to(contactShadow, { opacity: 1, duration: 0.025, ease: 'power2.out' }, 0.602);
 
-      // 1. Hold (0.59-0.615): Headlight glow fades in + 2px shake
-      tl.to([headlightL, headlightR], { opacity: 1, duration: 0.02, ease: 'power2.out' }, 0.59);
-      tl.to(
-        driveActor,
-        {
-          keyframes: [
-            { x: -2, y: 1, duration: 0.006 },
-            { x: 2, y: -1, duration: 0.006 },
-            { x: -1, y: 2, duration: 0.006 },
-            { x: 0, y: 0, duration: 0.006 }
-          ]
-        },
-        0.59
-      );
+      // Slow camera push: keep the body in its original proportions and colors.
+      tl.to(driveActor, {
+        scale: isPhone ? 1.035 : 1.075,
+        duration: 0.033,
+        ease: 'sine.inOut'
+      }, 0.602);
 
-      // 2. Squat (0.615-0.635): moves 1% back to upper right, lowers 3px
-      tl.to(
-        driveActor,
-        {
-          xPercent: 1,
-          yPercent: -0.6,
-          y: 3,
-          duration: 0.02,
-          ease: 'power2.inOut'
-        },
-        0.615
-      );
+      // Brief suspension/load-up beat, using whole-car movement rather than distortion.
+      tl.to(driveActor, {
+        x: isPhone ? 3 : 6,
+        y: 2,
+        duration: 0.013,
+        ease: 'sine.inOut'
+      }, 0.632);
 
-      // 3. Launch & 4. Exit (0.635-0.745): accelerates toward lower-left past -10% edge, scaling 1 -> 1.25
-      tl.to(driveTrails, { opacity: 1, duration: 0.015 }, 0.635);
-      tl.to([trail1, trail2], { scaleX: 1, duration: 0.075, ease: 'power2.in' }, 0.635);
-      tl.to(
-        driveActor,
-        {
-          x: isPhone ? '-130vw' : '-118vw',
-          y: isPhone ? '34vh' : '42vh',
-          scale: 1.25,
-          duration: 0.1,
-          ease: 'power3.in'
-        },
-        0.635
-      );
+      // Launch: preserve the sharp original car, add a soft trailing duplicate only at speed.
+      tl.to(driveTrails, { opacity: 0.82, duration: 0.045, ease: 'power2.in' }, 0.649);
+      tl.to([trail1, trail2], { scaleX: 1, duration: 0.071, ease: 'power2.in' }, 0.649);
+      tl.to(afterimage, {
+        opacity: 0.26,
+        x: isPhone ? '5vw' : '8vw',
+        y: isPhone ? '-3vh' : '-3.5vh',
+        duration: 0.067,
+        ease: 'power2.in'
+      }, 0.649);
+      tl.to(driveActor, {
+        x: isPhone ? '-132vw' : '-118vw',
+        y: isPhone ? '36vh' : '48vh',
+        scale: isPhone ? 1.12 : 1.20,
+        duration: 0.096,
+        ease: 'power3.in'
+      }, 0.649);
 
-      // Fade trails & hide car layer completely, overlapping into NEXUS logo wipe with zero empty frame
-      tl.to([driveTrails, driveReflection], { opacity: 0, duration: 0.025, ease: 'power1.out' }, 0.71);
-      tl.set(driveLayer, { opacity: 0 }, 0.735);
+      // Fade atmospheric light as the car exits; overlap the logo reveal.
+      tl.to([driveStudio, floorLight, driveTrails, afterimage, contactShadow], {
+        opacity: 0,
+        duration: 0.031,
+        ease: 'power2.inOut'
+      }, 0.716);
+      tl.to(driveLayer, { opacity: 0, duration: 0.012, ease: 'none' }, 0.735);
 
       // 71.5-92%: Straight into NEXUS logo wipe with zero empty screen
       tl.to(
@@ -367,11 +360,22 @@ export function initIntro({ assemblyFrames }, globalUI, lenis) {
       // 92-100%: Hold NEXUS reveal cleanly into About
       tl.to({}, { duration: 0.08 }, 0.92);
 
+      // Use the scrubbed timeline progress, not raw scroll position, to keep frame
+      // changes, sound cues and the navbar synchronized when scrolling quickly.
+      tl.eventCallback('onUpdate', () => renderProgress(tl.progress()));
       renderProgress(0);
 
       return () => {
+        tl.scrollTrigger?.kill();
         tl.kill();
       };
     }
   );
+
+  return () => {
+    mm.revert();
+    window.removeEventListener('resize', resizeCanvas);
+    skipBtn?.removeEventListener('click', skipIntro);
+    split.revert();
+  };
 }
