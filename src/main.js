@@ -27,35 +27,6 @@ function getRouteFromHash() {
   return VALID_ROUTES.includes(raw) ? raw : 'home';
 }
 
-function preloadAll(urls, onProgress) {
-  let loaded = 0;
-  const total = urls.length;
-  const images = new Array(total);
-  if (total === 0) {
-    onProgress(1);
-    return Promise.resolve([]);
-  }
-  return Promise.all(
-    urls.map(
-      (url, idx) =>
-        new Promise((resolve) => {
-          const img = new Image();
-          const done = () => {
-            loaded += 1;
-            onProgress(loaded / total);
-            resolve();
-          };
-          img.onload = () => {
-            images[idx] = img;
-            done();
-          };
-          img.onerror = done;
-          img.src = url;
-        })
-    )
-  ).then(() => images);
-}
-
 async function bootstrap() {
   const loaderEl = document.getElementById('loader');
   const loaderFill = document.getElementById('loader-bar-fill');
@@ -71,37 +42,29 @@ async function bootstrap() {
     history.replaceState(null, '', window.location.pathname + window.location.search);
   }
 
-  let introAssets = null;
-  let introPlayedOnThisLoad = false;
-
+  let introAssets;
   async function ensureIntroAssets() {
-    if (introAssets) return introAssets;
-    const isPhone = window.innerWidth < 768;
-    const step = isPhone ? 2 : 1;
-    const assemblyUrls = [];
-    for (let i = 1; i <= 96; i += step) {
-      assemblyUrls.push(`./frames/assembly/frame_${String(i).padStart(3, '0')}.webp`);
-    }
-    const allLoaded = await preloadAll(
-      [...assemblyUrls, './assets/transmitter.webp', './assets/car-drive.png'],
-      (ratio) => {
-        const pct = Math.round(ratio * 100);
-        if (loaderFill) loaderFill.style.transform = `scaleX(${ratio})`;
-        if (loaderPct) loaderPct.textContent = `${pct}%`;
-      }
-    );
-    introAssets = {
-      assemblyFrames: allLoaded.slice(0, assemblyUrls.length)
+    if (introAssets) return;
+    const progress = n => {
+      loaderFill.style.transform = 'scaleX(' + n + ')';
+      loaderPct.textContent = Math.round(n * 100) + '%';
     };
-    return introAssets;
+    const poster = new Image();
+    poster.src = './assets/car-drive.png';
+    await poster.decode().catch(() => {});
+    progress(0.25);
+    introAssets = {};
+    if (!prefersReduced && document.createElement('canvas').getContext('webgl2')) {
+      try {
+        const { loadStudio } = await import('./scenes/studio.js');
+        introAssets = await loadStudio(progress);
+      } catch (e) {
+        console.warn('Studio unavailable. Using photographic sequence.', e);
+      }
+    }
+    progress(1);
   }
-
-  if (initialRoute === 'home' && !prefersReduced) {
-    await ensureIntroAssets();
-  } else {
-    if (loaderFill) loaderFill.style.transform = 'scaleX(1)';
-    if (loaderPct) loaderPct.textContent = '100%';
-  }
+  if (initialRoute === 'home') await ensureIntroAssets();
 
   const lenis = prefersReduced
     ? null
@@ -150,8 +113,8 @@ async function bootstrap() {
   document.getElementById('footer-logo-link')?.addEventListener('click', async (e) => {
     e.preventDefault();
     history.pushState(null, '', window.location.pathname + window.location.search);
-    if (!prefersReduced) await ensureIntroAssets();
-    mountRoute('home', false, !prefersReduced);
+    await ensureIntroAssets();
+    mountRoute('home', false, true);
   });
 
   // Footer orange top line, floating mechanical/electronic debris & gentle hovering drone
@@ -200,8 +163,8 @@ async function bootstrap() {
       window.scrollTo(0, 0);
       if (lenis) lenis.scrollTo(0, { immediate: true });
 
-      const showIntro = playIntro && route === 'home' && !prefersReduced;
-      if (showIntro) introPlayedOnThisLoad = true;
+      const showIntro = playIntro && route === 'home';
+
 
       if (route === 'home') {
         viewport.innerHTML = renderHomeMarkup(showIntro);
@@ -249,7 +212,7 @@ async function bootstrap() {
     }
   }
 
-  mountRoute(initialRoute, true, initialRoute === 'home' && !prefersReduced);
+  mountRoute(initialRoute, true, initialRoute === 'home');
 
   window.addEventListener('hashchange', () => {
     const next = getRouteFromHash();

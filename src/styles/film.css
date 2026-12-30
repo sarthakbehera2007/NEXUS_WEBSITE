@@ -1,0 +1,329 @@
+.film {
+  height: 100svh;
+  min-height: 420px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(ellipse 65% 52% at 53% 53%, #3a4147 0%, #15191d 55%, #060708 98%);
+  color: #f5f4ef;
+  font:
+    600 12px Arial,
+    sans-serif;
+  --edge: 4.4vw;
+}
+.film:before,
+.film:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.film:before {
+  background:
+    radial-gradient(ellipse 65% 25% at 74% 59%, #ff65152b, transparent 80%),
+    linear-gradient(180deg, transparent 54%, #08090b88 65%, #060708 97%);
+}
+.film:after {
+  top: 57%;
+  background: radial-gradient(ellipse 41% 29% at 49% 42%, #000 12%, transparent 90%);
+  z-index: -1;
+}
+.film button {
+  border: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  min-height: 44px;
+  cursor: pointer;
+}
+.film button:focus-visible {
+  outline: 2px solid #ff753a;
+  outline-offset: 4px;
+}
+.film-top,
+.film-top > div,
+.film-rail {
+  display: flex;
+  align-items: center;
+}
+.film-top {
+  position: absolute;
+  inset: 3vh var(--edge) auto;
+  justify-content: space-between;
+  z-index: 4;
+}
+.film-top > div,
+.film-tag,
+.film-caption small,
+.film-rail button,
+.film-top button {
+  font:
+    600 11px/1.4 ui-monospace,
+    monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.film-top img {
+  width: 45px;
+  margin-right: 18px;
+}
+.film-top button {
+  color: #d8dadd;
+}
+.film-title,
+.film-tag,
+.film-car,
+.film-render,
+.film-still,
+.film-caption,
+.film-rail,
+.film-next {
+  position: absolute;
+}
+.film-title {
+  top: 11%;
+  width: 100%;
+  text-align: center;
+}
+.film h1 {
+  font:
+    1000 min(18.6vw, 27vh) / 0.96 Arial,
+    sans-serif;
+  letter-spacing: -0.032em;
+  transform: scaleX(1.15) skewX(-8deg);
+  padding-right: 0.06em;
+  margin: 0;
+  color: transparent;
+  background: linear-gradient(#fff 12%, #d0d3d5 53%, #575c62 99%);
+  background-clip: text;
+}
+.film-car {
+  top: 59%;
+  left: 50%;
+  width: min(68vw, 109vh);
+  transform: translate(-50%, -50%) scale(var(--push));
+  filter: drop-shadow(0 24px 16px #0009);
+}
+.film-car img {
+  display: block;
+  width: 100%;
+  -webkit-box-reflect: below -24% linear-gradient(transparent 71%, #0002);
+}
+.film-tag {
+  bottom: 14%;
+  width: 100%;
+  text-align: center;
+  letter-spacing: 0.29em;
+  color: #ddd;
+}
+.film-rail {
+  bottom: 3.5%;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 3vw;
+  border-bottom: 1px solid #ffffff38;
+  z-index: 4;
+}
+.film-rail button {
+  white-space: nowrap;
+  color: #aaaeb3;
+  padding: 0 0 8px;
+}
+.film-rail span,
+.film-caption small,
+.film button:hover {
+  color: #ff7737;
+}
+.film-rail button[aria-current='step'] {
+  color: white;
+}
+.film-progress {
+  position: absolute;
+  bottom: -1px;
+  width: 100%;
+  height: 2px;
+  background: #ff6820;
+  transform-origin: left;
+  transform: scaleX(var(--travel));
+}
+.film-next {
+  bottom: 3%;
+  right: var(--edge);
+  width: 48px;
+  height: 48px;
+  border: 1px solid #ffffff66 !important;
+  border-radius: 50% !important;
+  font: 24px Arial !important;
+  z-index: 4;
+}
+.film-render {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.film-still {
+  width: 57%;
+  left: 39%;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 62%;
+  object-fit: contain;
+}
+.film-caption {
+  top: 50%;
+  transform: translateY(-50%);
+  left: 6%;
+  width: 30%;
+}
+.film-caption h2 {
+  font:
+    700 clamp(42px, 5.5vw, 110px) / 0.97 Arial,
+    sans-serif;
+  letter-spacing: -0.065em;
+  margin: 20px 0;
+}
+.film-caption p {
+  font:
+    400 clamp(15px, 1.18vw, 22px) / 1.55 Arial,
+    sans-serif;
+  color: #c0c4ca;
+  max-width: 30ch;
+}
+.film-link {
+  height: 3px;
+  background: #ffffff26;
+  width: 65%;
+  margin-top: 25px;
+}
+.film-link i {
+  display: block;
+  background: #ff6820;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(var(--bind));
+  transform-origin: left;
+}
+.film:not([data-chapter='2']) .film-link,
+.film[data-chapter='0'] :is(.film-caption, .film-render),
+.film:not([data-chapter='0']) :is(.film-car, .film-title, .film-tag) {
+  visibility: hidden;
+}
+body:has(.film) .film-grain {
+  display: none;
+}
+body:has(.film) .sound-toggle-btn {
+  bottom: 3.5%;
+  left: 4.4vw;
+  background: #101113;
+}
+@media (max-aspect-ratio: 93/100) {
+  .film-title {
+    top: 26%;
+  }
+  .film h1 {
+    font-size: 21vw;
+    transform: skewX(-8deg) scaleX(1.14);
+  }
+  .film-car {
+    width: 98vw;
+    top: 53%;
+  }
+  .film-tag {
+    bottom: 26%;
+    font-size: 10px;
+    letter-spacing: 0.19em;
+  }
+  .film-top > div,
+  .film-top button {
+    font-size: 9px;
+    letter-spacing: 0.05em;
+  }
+  .film-top img {
+    width: 31px;
+    margin-right: 8px;
+  }
+  .film-caption {
+    top: 13%;
+    left: 6%;
+    transform: none;
+    width: 90%;
+  }
+  .film-caption small {
+    font-size: 10px;
+  }
+  .film-caption h2 {
+    font-size: clamp(32px, 9vw, 64px);
+    margin: 9px 0;
+  }
+  .film-caption p {
+    font-size: 14px;
+    max-width: 37ch;
+  }
+  .film-rail {
+    bottom: 12%;
+    gap: 5vw;
+  }
+  .film-rail button {
+    font-size: 10px;
+    letter-spacing: 0.05em;
+  }
+  .film-still {
+    width: 94%;
+    height: 41%;
+    left: 3%;
+    top: 57%;
+  }
+  .film-link {
+    margin-top: 12px;
+    width: 45%;
+  }
+  .film-next {
+    height: 44px;
+    width: 44px;
+  }
+}
+@media (max-height: 600px) {
+  .film-top {
+    top: 0;
+  }
+  .film-tag {
+    display: none;
+  }
+  .film-caption p {
+    font-size: 13px;
+  }
+  .film-caption h2 {
+    font-size: 32px;
+  }
+  .film-rail {
+    gap: 2vw;
+  }
+  .film-rail button {
+    font-size: 9px;
+  }
+  .film-top img {
+    width: 32px;
+  }
+}
+.film-render {
+  mask-image: linear-gradient(180deg, transparent 3%, black 11%, black 84%, transparent 95%);
+}
+@media (min-aspect-ratio: 94/100) {
+  .film-render {
+    mask-image:
+      linear-gradient(90deg, transparent 28%, black 40%),
+      linear-gradient(180deg, transparent 2%, black 11%, black 85%, transparent 94%);
+    mask-composite: intersect;
+  }
+}
+@media (max-aspect-ratio: 93/100) {
+  .film-render {
+    mask-image: linear-gradient(180deg, transparent 30%, black 37%, black 78%, transparent 85%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .film-car {
+    transform: translate(-50%, -50%);
+  }
+}

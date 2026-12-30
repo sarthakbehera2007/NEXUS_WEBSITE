@@ -4,63 +4,14 @@ import { SplitText } from 'gsap/SplitText';
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import { nexusData } from '../data/data.js';
 import { eventsData } from '../data/eventsData.js';
-import { initIntro } from '../scenes/intro.js';
+import { initIntro, filmMarkup } from '../scenes/intro.js';
 import { renderTeamFlipCards, initTeamFlipInteractions } from './subPages.js';
 import { mountSpiralCalendar } from '../ui/spiralCalendar.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, MotionPathPlugin);
 
 export function renderHomeMarkup(showIntro) {
-  const introHTML = showIntro
-    ? `
-      <section id="intro-section" class="intro-section" aria-label="NEXUS Pinned Intro">
-        <div class="intro-stage" id="intro-stage">
-          <button type="button" id="skip-intro-btn" class="skip-intro-btn clickable">Skip intro</button>
-          <div class="car-warm-glow" aria-hidden="true"></div>
-          <div class="car-frame-box" id="car-frame-box">
-            <canvas id="intro-canvas" class="intro-canvas"></canvas>
-            <svg id="leader-overlay" class="leader-overlay" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
-          </div>
-          <!-- Full-Screen Drive Layer (100vw x 100vh, unclipped) -->
-          <div class="drive-layer" id="drive-layer" aria-hidden="true">
-            <svg class="drive-svg-defs" width="0" height="0" aria-hidden="true">
-              <defs>
-                <filter id="drive-motion-blur" x="-30%" y="-20%" width="160%" height="140%">
-                  <feGaussianBlur id="drive-blur-node" in="SourceGraphic" stdDeviation="0 0" />
-                </filter>
-              </defs>
-            </svg>
-            <!-- Two thin orange trails from rear wheels (behind car, angled to trajectory) -->
-            <div class="drive-trails" id="drive-trails">
-              <div class="drive-trail-wrap drive-trail-wrap-1"><div class="drive-trail" id="drive-trail-1"></div></div>
-              <div class="drive-trail-wrap drive-trail-wrap-2"><div class="drive-trail" id="drive-trail-2"></div></div>
-            </div>
-            <div class="drive-car-actor" id="drive-car-actor">
-              <img src="./assets/car-drive.png" alt="" class="drive-reflection" id="drive-reflection" />
-              <img src="./assets/car-drive.png" alt="NEXUS F1 RC Car launching" class="drive-car-img" id="drive-car-img" />
-              <div class="drive-headlight drive-headlight-l" id="drive-headlight-l"></div>
-              <div class="drive-headlight drive-headlight-r" id="drive-headlight-r"></div>
-            </div>
-          </div>
-          <div class="tx-rig" id="tx-rig" aria-hidden="true">
-            <div class="tx-inner">
-              <img src="./assets/transmitter.webp" alt="RC Transmitter" class="tx-img" />
-              <div class="tx-oled">
-                <div class="tx-oled-state" id="tx-oled-state">BINDING...</div>
-                <div class="tx-oled-track"><div class="tx-oled-bar" id="tx-oled-bar"></div></div>
-                <div class="tx-oled-meta" id="tx-oled-meta">2.4GHZ FHSS-4</div>
-              </div>
-            </div>
-          </div>
-          <div class="reveal-overlay" id="reveal-overlay">
-            <img src="./nexus-logo.svg" alt="NEXUS Emblem" class="reveal-logo" id="reveal-logo" />
-            <h1 class="reveal-wordmark" id="reveal-wordmark">NEXUS</h1>
-            <p class="reveal-tagline" id="reveal-tagline">Assemble. Activate. Launch.</p>
-          </div>
-        </div>
-      </section>
-    `
-    : '';
+  const introHTML = showIntro ? filmMarkup : '';
 
   const facultyCards = nexusData.faculty
     .map(
@@ -355,7 +306,7 @@ export function initHomePage(assets, globalUI, lenis, onNavigate, showIntro) {
   const cleanups = [];
 
   if (showIntro && assets) {
-    initIntro(assets, globalUI, lenis);
+    cleanups.push(initIntro(assets, globalUI, lenis));
   } else {
     globalUI.setNavbarVisible(true);
   }

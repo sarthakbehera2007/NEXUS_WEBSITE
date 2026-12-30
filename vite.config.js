@@ -4,6 +4,7 @@ export default defineConfig({
   base: './',
   build: {
     outDir: 'dist',
+    rollupOptions: { input: ['index.html', 'studio.html'] },
     assetsInlineLimit: 4096
   },
   server: {
