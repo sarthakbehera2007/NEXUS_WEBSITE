@@ -21,25 +21,18 @@ export function renderHomeMarkup(showIntro) {
             <canvas id="intro-canvas" class="intro-canvas"></canvas>
             <svg id="leader-overlay" class="leader-overlay" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
           </div>
-          <!-- Full-Screen Drive Layer (100vw x 100vh, unclipped) -->
+          <!-- Cinematic launch: the original car texture stays unfiltered. -->
           <div class="drive-layer" id="drive-layer" aria-hidden="true">
-            <svg class="drive-svg-defs" width="0" height="0" aria-hidden="true">
-              <defs>
-                <filter id="drive-motion-blur" x="-30%" y="-20%" width="160%" height="140%">
-                  <feGaussianBlur id="drive-blur-node" in="SourceGraphic" stdDeviation="0 0" />
-                </filter>
-              </defs>
-            </svg>
-            <!-- Two thin orange trails from rear wheels (behind car, angled to trajectory) -->
-            <div class="drive-trails" id="drive-trails">
-              <div class="drive-trail-wrap drive-trail-wrap-1"><div class="drive-trail" id="drive-trail-1"></div></div>
-              <div class="drive-trail-wrap drive-trail-wrap-2"><div class="drive-trail" id="drive-trail-2"></div></div>
-            </div>
+            <div class="drive-studio" id="drive-studio"></div>
+            <div class="drive-floor-light" id="drive-floor-light"></div>
             <div class="drive-car-actor" id="drive-car-actor">
-              <img src="./assets/car-drive.png" alt="" class="drive-reflection" id="drive-reflection" />
+              <div class="drive-contact-shadow" id="drive-contact-shadow"></div>
+              <div class="drive-trails" id="drive-trails">
+                <div class="drive-trail-wrap drive-trail-wrap-1"><div class="drive-trail" id="drive-trail-1"></div></div>
+                <div class="drive-trail-wrap drive-trail-wrap-2"><div class="drive-trail" id="drive-trail-2"></div></div>
+              </div>
+              <img src="./assets/car-drive.png" alt="" class="drive-afterimage" id="drive-afterimage" />
               <img src="./assets/car-drive.png" alt="NEXUS F1 RC Car launching" class="drive-car-img" id="drive-car-img" />
-              <div class="drive-headlight drive-headlight-l" id="drive-headlight-l"></div>
-              <div class="drive-headlight drive-headlight-r" id="drive-headlight-r"></div>
             </div>
           </div>
           <div class="tx-rig" id="tx-rig" aria-hidden="true">
@@ -355,7 +348,7 @@ export function initHomePage(assets, globalUI, lenis, onNavigate, showIntro) {
   const cleanups = [];
 
   if (showIntro && assets) {
-    initIntro(assets, globalUI, lenis);
+    cleanups.push(initIntro(assets, globalUI, lenis));
   } else {
     globalUI.setNavbarVisible(true);
   }
